@@ -555,3 +555,31 @@
   `marketplace`, stops on verification challenges, and exports no session state.
   Account creation, verification and secret provisioning require the owner.
   FF-016 remains the explicitly deferred private backend/account-sync feature.
+
+## Session 25 — 2026-12-04 — owner-reported product gaps and expanded roadmap
+
+- Added eight pending acceptance entries within FF-019–FF-027 for right-side listing
+  economics, inventory profit/day, evidence-qualified
+  category expansion, approximately 50–100 fresh daily candidates, live comparable
+  valuation/selling time, risk-adjusted ranking, dynamic allocation and five new
+  objective achievements. Existing entries and acceptance wording are preserved.
+- Inspected fetched-list/inventory UI, collection seeds/authentication, valuation,
+  ranking, allocation and achievement logic. Recorded specific gaps in
+  `docs/spec.md`: missing fetched economics/inventory profit-day, fixed seeds and
+  category eligibility, verified-sale-only durations and fixed exposure tiers.
+  Existing fixture-tested logic is not proof of usable live recommendations.
+- Defined shortlist counts separately from historical/fetched/affordable counts,
+  unknown evidence separately from zero, and inventory current profit/day over
+  projected total holding days. Proposed five milestones with concrete thresholds
+  based only on actual full-cost profitable sales.
+- Flagged collection/delivery inconvenience scoring for clarification against the
+  existing no-geographic-convenience invariant; monetary costs and visible manual
+  location judgement remain required. Owner excluded the Facebook issue during this
+  update: removed the draft FF-021 repair entry, left that ID unused and preserved
+  FF-003's existing status. Available-source valuation work does not require fixing
+  Facebook access.
+- Scope: feature-list/specification update only; no application behaviour changed.
+  Verification: JSON/schema/unique-ID and original-entry preservation checks plus
+  targeted Prettier checks. All eight new entries remain false.
+- Next: implement FF-019's visible listing summary, then verify live evidence
+  collection and dependent valuation/ranking work against the new acceptance.

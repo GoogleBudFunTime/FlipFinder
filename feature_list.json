@@ -196,5 +196,109 @@
       "Exercise pointer and keyboard interactions in both themes at desktop, 390px and 320px widths without overflow."
     ],
     "passes": true
+  },
+  {
+    "id": "FF-019",
+    "category": "interface",
+    "description": "Prominent right-side financial summaries on fetched listings and opportunities expose purchase price, conservative resale, expected net profit, selling days and profit/day.",
+    "steps": [
+      "Show labelled purchase price, expected resale price, expected net profit, estimated days to sell and expected net profit/day beside every desktop listing; make profit/day the strongest metric and label all money $NZ.",
+      "Join published valuation/ranking evidence by marketplace and listing identity; show comparable counts, confidence, evidence date and verified-sale versus asking-price basis without requiring an evidence disclosure to see the core metrics.",
+      "Show Unknown with a specific missing-evidence or cost reason when a metric cannot be calculated; never substitute zero, the candidate asking price or fabricated estimates, and keep non-actionable fetched listings distinguishable from recommendations.",
+      "Reflow the summary below listing identity at 390px and 320px; verify long titles, losses, unknown values, keyboard disclosures, both themes and loading/error/empty/success states at 1440x900, 390x844 and 320px."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-020",
+    "category": "inventory",
+    "description": "Unsold inventory shows original and current evidence-backed projected economics, including expected net profit/day and explicit holding-time assumptions.",
+    "steps": [
+      "Show actual purchase price, all-in acquisition cost, original expected resale/net profit/selling days/profit-day and current advisory resale/net profit/selling days/profit-day in a desktop right-side summary with mobile reflow.",
+      "Define and label original total holding days, elapsed days, estimated remaining days and projected total holding days; divide current projected full-cost net profit by projected total holding days, with a minimum one-day denominator, rather than silently dividing by remaining days.",
+      "Preserve frozen purchase estimates; independently refresh public comparable evidence for the owned model/specifications/condition even after the original listing disappears, without sending private inventory or finances to the engine.",
+      "Test missing baselines, stale or insufficient evidence, overdue items, same-day purchases, losses and cost corrections; unknown remaining time stays unknown, projected gains never change cash/bankroll/realised profit, and sold items leave inventory.",
+      "Verify desktop, 390px and 320px layouts in both themes and backup/import compatibility without rewriting existing personal records."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-022",
+    "category": "discovery",
+    "description": "Discover functional second-hand goods across evidence-qualified categories instead of limiting opportunities to a fixed example-category allowlist.",
+    "steps": [
+      "Prioritise electronics, cameras, computer equipment, gaming equipment, bicycles, furniture, household appliances, tools/power tools, sporting equipment, garden equipment and musical equipment with established resale markets.",
+      "Qualify categories using established second-hand markets, relatively objective resale values, sufficient suitable comparables, reasonable demand, low acquisition costs and relatively quick resale potential; support newly qualifying practical categories beyond the examples.",
+      "Replace the fixed-category eligibility barrier with documented evidence-based qualification while keeping collection within bounded, documented authorised source URLs and request budgets.",
+      "Exclude artwork, subjective creative products, speculative collectibles, unusual decorative goods, luxury items needing specialist authentication, non-functional goods and complex/specialist repairs even when a broad source category includes them.",
+      "Test a newly qualifying category outside the examples, unsuitable goods inside an otherwise allowed category, unknown functionality and sparse evidence; verify live coverage across practical categories and expose category qualification/exclusion reasons."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-023",
+    "category": "collection",
+    "description": "Produce a useful daily shortlist targeting approximately 50–100 fresh distinct functional items across categories, with honest shortfall and eligibility reporting.",
+    "steps": [
+      "Define the daily target as approximately 50–100 fresh distinct candidate items, distinguish fetched candidates from evidence-qualified and personally affordable recommendations, and avoid counting retained history or cross-post duplicates as new daily discoveries.",
+      "Use bounded multi-category discovery and comparable-evidence budgets to avoid camera-only concentration; document category distribution, request limits and selection policy without requiring unsuitable category quotas.",
+      "Expose counts for discovered, verified, fresh, valued, rankable and cash-eligible items plus exclusion/shortfall reasons; show fewer than 50 when evidence or access is insufficient instead of filling the list with weak or fabricated opportunities.",
+      "Verify consecutive hosted daily publications and deployed mixed-category browsing with recorded dates/counts, source failures, stale history, duplicates and more than 100 candidates; show the best qualifying shortlist with deterministic ordering."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-024",
+    "category": "valuation",
+    "description": "Connect live cross-market comparable collection to usable conservative resale and selling-time estimates, closing the gap between fixture-tested valuation and real daily opportunities.",
+    "steps": [
+      "Collect permitted model/specification/condition-matched comparables from available authorised Trade Me and Facebook Marketplace evidence with provenance, dates and deduplicated identities; never use the candidate's own asking price or cross-post as resale proof, and do not require resolving Facebook access for this follow-up.",
+      "Use conservative median-based resale estimates, reject mismatches/outliers/stale observations and report retained comparable counts by source and verified-sale versus current-asking basis, confidence and exclusion reasons.",
+      "Estimate conservative selling days using evidenced demand, product popularity, condition, competing prices, price competitiveness and market saturation; use accessible historical sales when available and document the assumptions and minimum evidence for asking-based estimates.",
+      "Do not label disappearance as a verified sale or listing age as an observed sale duration; keep inferred demand/selling time separate from verified outcomes, and return low confidence or no estimate when evidence is insufficient.",
+      "Test sparse and one-source evidence, competition changes, saturation, poor condition, stale data, outliers and unsupported sale-time estimates; verify engine export-to-reader compatibility and actual deployed evidence-backed valuations/days on live candidates."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-025",
+    "category": "ranking",
+    "description": "Make expected full-cost net profit/day the usable live ranking foundation with explicit sale-likelihood, confidence, competition, effort and capital-efficiency adjustments.",
+    "steps": [
+      "Calculate expected net profit as conservative resale minus purchase, inbound/outbound delivery, platform fees, repair/material costs and all other applicable estimated expenses; calculate expected net profit/day using conservative positive selling days and integer-cent money boundaries.",
+      "Keep unknown applicable costs or unsupported selling time non-actionable; distinguish explicitly evidenced zero costs from missing costs, raw profit/day from adjusted ranking score, and estimates from realised results.",
+      "Document and test how sale likelihood, valuation confidence, expected selling time, competition/saturation, repair effort and percentage of bankroll required affect ordering; do not present an evidence weight as a measured sale probability.",
+      "Verify uncertain high-theoretical-return items cannot outrank well-supported practical opportunities solely on headline profit/day, and expensive slow-return items receive an explicit capital-efficiency penalty.",
+      "Clarify the requested collection/delivery inconvenience factor against the existing no-geographic-convenience rule before adding any new score term; include monetary delivery costs and show location/pickup/delivery terms for manual judgement without distance or travel-time scoring.",
+      "Verify live fetch-to-ranking-to-deployed-list behaviour with explanations, loss/unknown cases and deterministic ties; fixture-only calculations do not complete this entry."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-026",
+    "category": "ranking",
+    "description": "Refine and explain opportunity-dependent bankroll allocation and personalised ranking beyond the current fixed ordinary/exceptional exposure tiers.",
+    "steps": [
+      "Audit the existing allocation/preferences flow and show total bankroll, available cash and unsold inventory at actual cost together; keep each local user's records and preferences isolated without claiming authenticated accounts.",
+      "Document and test opportunity-dependent allocation using conservative profit/day, net return, sale likelihood, confidence, selling time and capital required: ordinary cheap items use small exposure, exceptional well-supported items may use more, and risky or expensive low-return items use less or are excluded.",
+      "Apply the user's configurable maximum single-item bankroll percentage as a hard ceiling, checking full upfront cost against available cash for every item and aggregate suggested basket; never make unaffordable items actionable.",
+      "Expose the recommended allocation amount/percentage and its rationale, distinguish the maximum permitted allocation from actual item cost, and explain why a listing is excluded or exceeds cash/exposure limits.",
+      "Verify minimum expected profit, minimum profit/day, maximum purchase price and category/source/time/confidence/exposure filters recompute personalised eligibility and ordering when cash, inventory, preferences or public evidence change.",
+      "Test zero cash, bankroll tied in inventory, fees/delivery/repairs, percentage rounding, conflicting filters, low-confidence high returns and purchase-time revalidation; verify keyboard use, persistence and responsive design in both themes."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-027",
+    "category": "achievements",
+    "description": "Add five objective achievements for practical-category breadth, gaming, tools, capital recycling and consistent profitable flips.",
+    "steps": [
+      "Add Jack of All Trades: complete profitable flips in five distinct explicitly recorded functional-goods categories; unknown categories and excluded goods do not count.",
+      "Add Console Yourself: complete three profitable gaming-equipment flips; add Power Trip: complete three profitable tools or power-tools flips, based on explicit recorded categories rather than guessed titles.",
+      "Add Back in the Bank: complete five profitable flips held for seven calendar days or less, each costing at most $NZ100 all-in; add Five for Five: complete five consecutive profitable flips in chronological sale order, with a break-even or loss resetting the streak.",
+      "Show exact thresholds, locked/unlocked text, progress and first qualifying date; derive every unlock from actual full-cost realised ledger outcomes, never expected profits, deposits, asking prices or repeated evaluation.",
+      "Test boundary values, missing legacy categories, losses, break-even sales, same-day chronology, repeat evaluation, ledger edits and backup/import; preserve existing nine achievement IDs and documented correction/revocation behaviour."
+    ],
+    "passes": false
   }
 ]
