@@ -127,6 +127,19 @@ export function Bankroll({
                 delivery: amount('delivery'),
                 repairs: amount('repairs'),
                 other: amount('other'),
+                ...(text('evidenceModel')
+                  ? {
+                      evidenceIdentity: {
+                        model: text('evidenceModel'),
+                        category: text('evidenceCategory'),
+                        condition: text('evidenceCondition') as
+                          'new' | 'good' | 'fair',
+                        specifications: JSON.parse(
+                          text('evidenceSpecifications') || '{}',
+                        ),
+                      },
+                    }
+                  : {}),
                 category:
                   text('category') === 'camera'
                     ? 'camera'
@@ -504,6 +517,59 @@ export function Bankroll({
                       <option value="none">None / not recorded</option>
                       <option value="cleaning">Simple cleaning</option>
                     </select>
+                  </label>
+                  <label>
+                    Comparable model (optional)
+                    <input
+                      name="evidenceModel"
+                      maxLength={300}
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? editing.evidenceIdentity?.model
+                          : ''
+                      }
+                    />
+                  </label>
+                  <label>
+                    Comparable category key
+                    <input
+                      name="evidenceCategory"
+                      maxLength={100}
+                      placeholder="cameras"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? editing.evidenceIdentity?.category
+                          : ''
+                      }
+                    />
+                  </label>
+                  <label>
+                    Comparable condition
+                    <select
+                      name="evidenceCondition"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? editing.evidenceIdentity?.condition
+                          : 'good'
+                      }
+                    >
+                      <option value="new">New</option>
+                      <option value="good">Good</option>
+                      <option value="fair">Fair</option>
+                    </select>
+                  </label>
+                  <label>
+                    Exact specifications (JSON object)
+                    <textarea
+                      name="evidenceSpecifications"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? JSON.stringify(
+                              editing.evidenceIdentity?.specifications ?? {},
+                            )
+                          : '{}'
+                      }
+                    />
                   </label>
                   <label>
                     Actual preparation minutes (optional)

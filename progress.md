@@ -556,7 +556,90 @@
   Account creation, verification and secret provisioning require the owner.
   FF-016 remains the explicitly deferred private backend/account-sync feature.
 
-### Session 25 — 2026-12-04 — flip magnifier logo
+## Session 25 — 2026-12-04 — owner-reported product gaps and expanded roadmap
+
+- Added eight pending acceptance entries within FF-019–FF-027 for right-side listing
+  economics, inventory profit/day, evidence-qualified
+  category expansion, approximately 50–100 fresh daily candidates, live comparable
+  valuation/selling time, risk-adjusted ranking, dynamic allocation and five new
+  objective achievements. Existing entries and acceptance wording are preserved.
+- Inspected fetched-list/inventory UI, collection seeds/authentication, valuation,
+  ranking, allocation and achievement logic. Recorded specific gaps in
+  `docs/spec.md`: missing fetched economics/inventory profit-day, fixed seeds and
+  category eligibility, verified-sale-only durations and fixed exposure tiers.
+  Existing fixture-tested logic is not proof of usable live recommendations.
+- Defined shortlist counts separately from historical/fetched/affordable counts,
+  unknown evidence separately from zero, and inventory current profit/day over
+  projected total holding days. Proposed five milestones with concrete thresholds
+  based only on actual full-cost profitable sales.
+- Flagged collection/delivery inconvenience scoring for clarification against the
+  existing no-geographic-convenience invariant; monetary costs and visible manual
+  location judgement remain required. Owner excluded the Facebook issue during this
+  update: removed the draft FF-021 repair entry, left that ID unused and preserved
+  FF-003's existing status. Available-source valuation work does not require fixing
+  Facebook access.
+- Scope: feature-list/specification update only; no application behaviour changed.
+  Verification: JSON/schema/unique-ID and original-entry preservation checks plus
+  targeted Prettier checks. All eight new entries remain false.
+- Next: implement FF-019's visible listing summary, then verify live evidence
+  collection and dependent valuation/ranking work against the new acceptance.
+
+## Session 26 — 2026-12-04 — FF-019 visible listing economics
+
+- Added one shared financial summary to fetched listings and cash-eligible
+  opportunities: purchase, expected resale, full-cost net profit, selling days and
+  prominent net profit/day. Desktop places it beside identity; mobile stacks it
+  below. Existing costs, actions and keyboard evidence disclosures remain usable.
+- Joined published estimates by both source and listing ID. Comparable sale/asking
+  counts, confidence, evidence date and valuation rationale are visible without
+  expanding details. Fetched observations are explicitly separate from personalised
+  recommendations. No new resale, cost or sale-duration estimates are invented.
+- Unknown metrics explain absent valuation, missing costs or sale durations.
+  Seven-day listing and 30-day comparable limits reject expired/future evidence;
+  blocked, partial and errored sources cannot present current actionable estimates.
+  Evidenced zero prices and negative profit remain numeric rather than unknown.
+- Checks: all 36 frontend tests passed; after correcting a test-only union-array
+  typing issue, production build, ESLint and three focused component tests passed.
+  Tests cover source-ID collisions, visible evidence/losses, missing evidence/costs,
+  zero, freshness/source failures and input immutability. Formatting checked.
+- Browser `/`: verified pointer search/reset and keyboard disclosures/retry; long
+  titles, losses, unknowns, opportunity summaries, delayed loading, empty data,
+  injected 503 and recovery at 1440x900, 390x844 and 320x844 in both themes. No
+  horizontal overflow; private ledger stayed byte-identical. Screenshots:
+  `/tmp/opencode/ff019-{width}-{theme}.png` and
+  `/tmp/opencode/ff019-{loss,unknown,opportunity,empty,loading,error}-{width}-{theme}.png`.
+  Inspected desktop light, mobile dark and 320px unknown panels. Restored the actual
+  local dataset after fixtures; no console errors on the restored page.
+- FF-019 passes. Saved the owner's existing roadmap in its own documentation commit.
+  Next: FF-020 inventory projected economics and model-based evidence matching.
+  Live evidence quality remains tracked by FF-024; this UI feature does not prove
+  new live valuations or resolve Facebook/private-account blockers.
+
+## Session 27 — 2026-12-04 — FF-020 inventory projected economics
+
+- Inventory now separates actual purchase/all-in cost, frozen original resale/net
+  profit/holding days/profit-day and current advisory resale/net profit/profit-day.
+  Labels explain elapsed, remaining and projected total holding days. Current
+  profit/day includes elapsed days; unknown remaining evidence remains unknown.
+- Version 6 local backups add optional exact comparable identity, captured on Bought
+  or explicitly editable on purchases. Versions 1–5 migrate in memory; reads and
+  evidence refresh never rewrite stored records. Frozen estimates remain immutable.
+  Exact model/category/condition/specification matching finds public valuations after
+  the original listing disappears; matching never uploads personal records. Lowest
+  eligible matched valuation wins deterministically, preserving advisory discounts.
+- Verified 38 frontend tests, build, lint, Prettier and diff checks. Added same-day,
+  overdue denominator, loss, corrected cost, missing time, disappeared original,
+  specification mismatch, private immutability and backup round-trip/migration checks.
+  Existing stale/failed evidence, missing baseline and sold-item tests pass.
+- Browser `/` → Bankroll & Flip Log: all six combinations of 1440x900, 390x844 and
+  320x844 with light/dark themes; no horizontal overflow, keyboard refresh, missing
+  baseline and independent model match verified. $NZ32 / 20 total days = $NZ1.60/day,
+  original $NZ8/day preserved. Stored ledger remained byte-identical. Screenshots
+  `/tmp/opencode/ff020-{width}-{theme}.png`; inspected desktop light and 320px dark.
+- FF-020 passes. Next FF-022 evidence-based category qualification; live valuation
+  coverage remains limited by public identity/condition/evidence availability.
+
+## Session 28 — 2026-12-04 — flip magnifier logo
 
 - Replaced the header's Lucide `ArrowUpRight` with a new `FlipLogo` component
   (magnifying glass with two opposing flip arrows in the lens, `currentColor`) and

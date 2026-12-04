@@ -4,6 +4,7 @@ import { money, parseMoney } from '@/lib/ledger'
 import { isFreshEvidence } from '@/lib/evidence'
 import { filterListings } from '@/lib/listing-filters'
 import { Button } from '@/components/ui/button'
+import { ListingEconomics } from './ListingEconomics'
 
 const defaults = {
   query: '',
@@ -193,29 +194,47 @@ export function FetchedListings({ dataset }: { dataset: Dataset }) {
         <ul className="record-list" aria-label="Filtered fetched listings">
           {listings.map((item) => (
             <li key={`${item.marketplace}:${item.id}`}>
-              <div>
-                <h4>{item.title}</h4>
-                <p>
-                  {sourceName[item.marketplace]} ·{' '}
-                  {item.category ?? 'Uncategorised'} ·{' '}
-                  {item.location ?? 'Location unknown'} ·{' '}
-                  {money(item.price_cents)}
-                </p>
-                <p>
-                  {item.availability} ·{' '}
-                  {isFreshEvidence(item.observed_on, 7)
-                    ? 'Recent observation'
-                    : 'Stale or undated evidence'}{' '}
-                  · observed {item.observed_on ?? 'unknown'}
-                </p>
-                <p>
-                  Inbound delivery:{' '}
-                  {item.delivery_cents === null
-                    ? 'Unknown'
-                    : money(item.delivery_cents)}
-                  {item.delivery_note ? ` · ${item.delivery_note}` : ''}
-                </p>
-                <details>
+              <div className="listing-overview">
+                <div>
+                  <h4>{item.title}</h4>
+                  <p>
+                    {sourceName[item.marketplace]} ·{' '}
+                    {item.category ?? 'Uncategorised'} ·{' '}
+                    {item.location ?? 'Location unknown'}
+                  </p>
+                  <p>
+                    Fetched observation — not a personalised recommendation.
+                  </p>
+                  <p>
+                    {item.availability} ·{' '}
+                    {isFreshEvidence(item.observed_on, 7)
+                      ? 'Recent observation'
+                      : 'Stale or undated evidence'}{' '}
+                    · observed {item.observed_on ?? 'unknown'}
+                  </p>
+                  <p>
+                    Inbound delivery:{' '}
+                    {item.delivery_cents === null
+                      ? 'Unknown'
+                      : money(item.delivery_cents)}
+                    {item.delivery_note ? ` · ${item.delivery_note}` : ''}
+                  </p>
+                </div>
+                <ListingEconomics
+                  item={item}
+                  valuation={dataset.valuations.find(
+                    (value) =>
+                      value.listing_id === item.id &&
+                      value.marketplace === item.marketplace,
+                  )}
+                  rank={dataset.rankings.find(
+                    (value) =>
+                      value.listing_id === item.id &&
+                      value.marketplace === item.marketplace,
+                  )}
+                  sourceHealth={dataset.source_health?.[item.marketplace]}
+                />
+                <details className="listing-details">
                   <summary>Evidence and listing details</summary>
                   <p>
                     Model: {item.model ?? 'Unknown'} · condition:{' '}
@@ -244,7 +263,12 @@ export function FetchedListings({ dataset }: { dataset: Dataset }) {
                     available on the original listing.
                   </p>
                 </details>
-                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="listing-link"
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Open original listing ↗
                 </a>
               </div>

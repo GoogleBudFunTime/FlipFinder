@@ -6,6 +6,7 @@ import {
   type Sort,
 } from '@/lib/discovery'
 import { money } from '@/lib/ledger'
+import { ListingEconomics } from './ListingEconomics'
 const amount = (value: number | null | undefined) =>
   value == null ? 'Unknown' : money(value)
 export function OpportunityList({
@@ -190,7 +191,7 @@ export function OpportunityList({
             const { item, rank, valuation } = candidate
             return (
               <li key={`${item.marketplace}:${item.id}`}>
-                <div className="opportunity-heading">
+                <div className="listing-overview">
                   <div>
                     <h3>{item.title}</h3>
                     <p>
@@ -200,18 +201,18 @@ export function OpportunityList({
                       · {item.location ?? 'Location unknown'} ·{' '}
                       {item.category ?? 'Category unknown'}
                     </p>
+                    <p>
+                      Cash-eligible opportunity · estimates, not guaranteed
+                      returns.
+                    </p>
                   </div>
-                  <strong>{amount(rank.profit_per_day_cents)} / day</strong>
+                  <ListingEconomics
+                    item={item}
+                    rank={rank}
+                    valuation={valuation}
+                  />
                 </div>
                 <p>
-                  Net profit {amount(rank.net_profit_cents)} · conservative
-                  resale {amount(valuation.resale_cents)} ·{' '}
-                  {valuation.selling_days ?? 'Unknown'} selling days ·{' '}
-                  {valuation.confidence} confidence
-                </p>
-                <p>
-                  {valuation.verified_sale_count} verified-sale records ·{' '}
-                  {valuation.asking_count} active asks ·{' '}
                   {valuation.outliers_removed} outliers removed · evidence{' '}
                   {valuation.evidence_as_of ?? 'unknown'}
                 </p>

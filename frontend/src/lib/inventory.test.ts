@@ -133,4 +133,67 @@ describe('inventory ageing', () => {
     })
     expect(inventoryAgeing(sold, dataset, today)).toEqual([])
   })
+  it('uses total projected days, frozen baselines and corrected actual costs', () => {
+    expect(inventoryAgeing(ledger, dataset, today)[0]).toMatchObject({
+      heldDays: 10,
+      remainingDays: 10,
+      totalDays: 20,
+      originalProfit: 8000,
+      originalProfitPerDay: 800,
+      profitPerDay: 160,
+    })
+    const changed = structuredClone(ledger)
+    const purchase = changed.transactions[1]
+    if (purchase.kind !== 'purchase') throw Error('Fixture purchase missing')
+    purchase.other = 4000
+    expect(inventoryAgeing(changed, dataset, today)[0]).toMatchObject({
+      profit: -800,
+      profitPerDay: -40,
+      originalProfit: 8000,
+    })
+    purchase.date = '2026-12-04'
+    expect(inventoryAgeing(changed, dataset, today)[0]).toMatchObject({
+      heldDays: 0,
+      totalDays: 10,
+      profit: 2000,
+      profitPerDay: 200,
+    })
+    const noTime = structuredClone(dataset)
+    noTime.valuations[0].selling_days = null
+    expect(inventoryAgeing(ledger, noTime, today)[0]).toMatchObject({
+      remainingDays: null,
+      totalDays: null,
+      profitPerDay: null,
+    })
+  })
+  it('matches durable exact identity after the original listing disappears and round trips privately', () => {
+    const changed = structuredClone(ledger)
+    const purchase = changed.transactions[1]
+    if (purchase.kind !== 'purchase') throw Error('Fixture purchase missing')
+    purchase.evidenceIdentity = {
+      model: 'Model 123',
+      category: 'cameras',
+      condition: 'good',
+      specifications: { lens: 'kit' },
+    }
+    const publicData = structuredClone(dataset)
+    Object.assign(publicData.listings[0], {
+      url: 'https://www.trademe.co.nz/a/listing/999',
+      model: 'model 123',
+      category: 'cameras',
+      condition: 'good',
+      specifications: { lens: 'kit' },
+      availability: 'unavailable',
+    })
+    const before = JSON.stringify(changed)
+    expect(inventoryAgeing(changed, publicData, today)[0].profitPerDay).toBe(
+      160,
+    )
+    expect(JSON.stringify(changed)).toBe(before)
+    expect(parseLedger(JSON.parse(before))).toEqual(changed)
+    publicData.listings[0].specifications = { lens: 'different' }
+    expect(inventoryAgeing(changed, publicData, today)[0].fresh).toBe(false)
+    const legacy = { ...ledger, version: 5 }
+    expect(parseLedger(legacy).transactions).toEqual(ledger.transactions)
+  })
 })

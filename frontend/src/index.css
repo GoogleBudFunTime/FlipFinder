@@ -461,19 +461,64 @@ footer {
   border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
-.opportunity-heading {
-  display: flex;
-  justify-content: space-between;
+.listing-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
 }
-.opportunity-heading h3 {
+.listing-overview > * {
+  min-width: 0;
+}
+.listing-overview h3,
+.listing-overview h4 {
   font-size: 20px;
   margin: 0;
 }
-.opportunity-heading strong {
-  font-size: 25px;
-  color: var(--primary);
+.listing-details,
+.listing-overview > .listing-link {
+  grid-column: 1 / -1;
+}
+.fetched-listings summary {
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.listing-economics {
+  border-left: 3px solid var(--border);
+  padding-left: 16px;
+}
+.listing-economics dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.listing-economics dt,
+.listing-economics small,
+.listing-economics .economics-evidence {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.listing-economics dd {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.listing-economics .economics-primary {
+  grid-column: 1 / -1;
+}
+.listing-economics .economics-primary dd {
+  font-size: 28px;
+  letter-spacing: -0.6px;
+}
+@media (min-width: 1100px) {
+  .listing-overview {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  }
 }
 .opportunity-list p {
   color: var(--muted-foreground);

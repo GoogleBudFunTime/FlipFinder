@@ -82,6 +82,20 @@ export function confirmPurchase(
     name: item.title,
     url: item.url,
     platform: item.marketplace,
+    ...(item.model &&
+    item.category &&
+    (item.condition === 'new' ||
+      item.condition === 'good' ||
+      item.condition === 'fair')
+      ? {
+          evidenceIdentity: {
+            model: item.model,
+            category: item.category,
+            condition: item.condition,
+            specifications: item.specifications ?? {},
+          },
+        }
+      : {}),
     ...actual,
   }
   const cost = purchaseCost(transaction)

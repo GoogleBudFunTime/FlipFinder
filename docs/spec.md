@@ -158,6 +158,59 @@ verification based on local mocks/builds. Feature entries pass only with evidenc
 
 ## Open questions before affected features
 
+### Owner-reported gaps and follow-up acceptance (2026-12-04)
+
+The owner reports that the live discovery experience does not yet deliver usable
+financial summaries or broad evidence-backed daily
+recommendations. Existing passed entries describe earlier acceptance scope; they
+do not establish these expanded end-to-end requirements. FF-019–FF-027 track the
+follow-up work separately and remain unverified. The owner subsequently excluded
+the Facebook issue from this work; FF-003 retains its existing status and no new
+Facebook repair entry is added. FF-021 is unused.
+
+- **Listing economics (FF-019):** `FetchedListings.tsx` currently puts purchase
+  price in the metadata line and ranking reasons inside a disclosure. Add a
+  right-side desktop summary for purchase, conservative resale, expected net
+  profit, selling days and prominent profit/day; stack it on mobile. Unknown
+  evidence needs visible reasons rather than zero-valued estimates.
+- **Inventory economics (FF-020):** inventory currently shows acquisition cost,
+  original holding/resale estimates and advisory profit, but no projected
+  profit/day or remaining-time estimate. Keep original and current projections
+  distinct; current profit/day uses total projected holding days, including time
+  already elapsed. Fresh model evidence must remain usable after the original
+  listing disappears, without uploading private records.
+- **Category breadth (FF-022):** collection has seven fixed category seeds and
+  valuation has a fixed practical-category allowlist. Prioritise all eleven
+  practical-goods groups in Priority 1 and qualify additional categories by market
+  evidence. Broad category membership alone does not qualify subjective,
+  speculative, non-functional or specialist-repair goods.
+- **Daily volume (FF-023):** target approximately 50–100 fresh distinct functional
+  candidates per daily shortlist. Report fetched, valued, rankable and personally
+  affordable counts separately. Historical volume is not daily discovery, and a
+  numerical target cannot override suitability, evidence or access limits.
+- **Live valuation/time (FF-024):** current valuation requires exact identities,
+  specifications and condition; selling days require at least three dated verified
+  sales. Missing live identity/cost/sale evidence prevents usable recommendations.
+  Collect suitable comparisons from available authorised sources and define conservative evidence-based
+  asking-market time estimates where supportable; unavailable evidence stays
+  unknown. Verify actual deployed outcomes as well as fixture calculations.
+- **Ranking and allocation (FF-025–FF-026):** current score uses confidence,
+  sale/asking evidence mix and effort; allocation has fixed 10% ordinary/20%
+  exceptional caps. Extend documented evidence-based market and capital-efficiency
+  factors, explain allocation amounts and keep user cash/exposure hard limits.
+  Preserve minimum-profit/profit-day/price preferences and recompute per user.
+- **Additional achievements (FF-027):** add Jack of All Trades, Console Yourself,
+  Power Trip, Back in the Bank and Five for Five with exact actual-result thresholds
+  in the feature ledger; retain the original nine milestones.
+
+The request includes collection/delivery inconvenience in ranking, while the
+existing agreed invariant excludes geographic convenience scoring. Monetary
+delivery costs remain included and location/collection terms remain visible for
+manual judgement. Clarify any additional non-geographic handling-effort factor
+before implementation; no distance or travel-time score is authorised here.
+
+### Previously recorded open questions
+
 - Exact permitted source URLs/search regions, authentication setup, rate limits,
   permission scope and representative page fixtures for each live adapter.
 - Minimum comparables, evidence freshness, asking-price discount, sale-time model,

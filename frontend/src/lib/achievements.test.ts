@@ -118,7 +118,7 @@ describe('objective milestones', () => {
           : entry,
       ),
     })
-    expect(missing.version).toBe(5)
+    expect(missing.version).toBe(6)
     expect(
       achievements(missing)
         .filter((item) => ['camera', 'cleaning'].includes(item.id))
