@@ -41,7 +41,7 @@
       "Fail on missing expected history; test recovery and document retention expiry.",
       "Verify deployed content excludes SQLite, credentials and personal records."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-005",

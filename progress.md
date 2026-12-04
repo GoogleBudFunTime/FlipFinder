@@ -364,3 +364,26 @@
   architecture. FF-003 also stays false while Facebook stops at login; hosted
   Trade Me collection and visible listings are already verified. Continue the
   optimized Actions run and final FF-004 persistence proof.
+
+## Session 17 — 2026-12-04 — FF-004 hosted acceptance passed
+
+- Public API confirms successful hosted refresh/deploy runs 47258696498
+  (435aba7, 03:34:06Z), 47259291834 (e92287d, 03:46:48Z) and 47260431672
+  (54e079f, 03:48:38Z). The deployed publication at 03:48:07Z reports 11 previous
+  observations retained and 17 total after six new Trade Me observations: history
+  survived consecutive hosted refreshes rather than being rebuilt from zero.
+- The hosted restore, runner-browser, real collection, public-only asset gate and
+  deployment steps all succeeded. Separate unexpired `engine-history` and
+  `github-pages` artifacts exist. Live requests for `history.sqlite`,
+  `data/history.sqlite`, `ledger.json`, `.env` and `cookies.json` returned 404.
+  Recovery/expiry/corruption/overwrite and payload-redaction tests are recorded in
+  Session 15 and its follow-up; retention/recovery is documented.
+- Verified the live six-listing source panel and history counts in both themes at
+  1440×900, 390×844 and 320×844, without horizontal overflow. Screenshots:
+  `/tmp/opencode/hosted-history-{width}-{theme}.png`; inspected mobile dark.
+  Facebook remains explicitly blocked and the overall completed-scan time remains
+  unknown; no unsuccessful Facebook fetch is reported as a completed scan.
+- FF-004 passes. Fourteen of sixteen feature entries now pass. FF-003 remains
+  blocked by Facebook's login/access requirement; FF-016 is the documented deferred
+  private-backend feature. All completed work is on main; continue final pushed
+  workflow verification without changing either blocked feature to true.
