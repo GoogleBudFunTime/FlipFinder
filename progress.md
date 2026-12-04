@@ -521,3 +521,6 @@
   without another legacy lookup and corrupt-legacy atomic failure. Ruff passed.
 - Temporarily reopened FF-004 until the repaired hosted workflow proves the combined
   history counts. Local acceptance alone is not recorded as completed hosted repair.
+- Recovered rows can have later SQLite row IDs but earlier observation times. The
+  valuation/deduplication replay now orders history by `observed_at`; a regression
+  test proves late-restored old same-day prices cannot override newer observations.

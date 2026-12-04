@@ -1,8 +1,9 @@
 import json
+import sqlite3
 from datetime import date
 
 from flipfinder.deduplication import group_listings
-from flipfinder.models import Listing
+from flipfinder.models import CollectionResult, Listing, SourceReport
 from flipfinder.pipeline import publish
 from flipfinder.ranking import rank_listing
 
@@ -67,3 +68,38 @@ def test_unavailability_supersedes_old_active_record():
             )["score_cents"]
             is None
         )
+
+
+def test_recovered_older_rows_do_not_replace_newer_same_day_prices(tmp_path):
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps([item(availability="active").model_dump(mode="json")]))
+    database = tmp_path / "history.sqlite"
+    publish(database, tmp_path / "public.json", source)
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "INSERT INTO listing_history VALUES (?,?,?,?)",
+            (
+                "2026-01-01T00:00:00+00:00",
+                "trademe",
+                "a",
+                item(price_cents=900, availability="active").model_dump_json(),
+            ),
+        )
+    reports = [
+        SourceReport(
+            marketplace=market,
+            status="blocked",
+            attempted_at="2026-12-04T00:00:00+00:00",
+            last_success_at=None,
+            count=0,
+            message="Access stopped.",
+        )
+        for market in ["facebook", "trademe"]
+    ]
+    result = publish(
+        database,
+        tmp_path / "public.json",
+        collection=CollectionResult(listings=[], reports=reports),
+    )
+    assert result["listings"][0]["price_cents"] == 1000
+    assert result["history_summary"] == {"previous_observations": 2, "total_observations": 2}

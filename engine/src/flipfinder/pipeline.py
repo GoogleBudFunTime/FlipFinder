@@ -48,7 +48,9 @@ def publish(
         )
         history = [
             Listing.model_validate_json(row[0])
-            for row in connection.execute("SELECT payload FROM listing_history")
+            for row in connection.execute(
+                "SELECT payload FROM listing_history ORDER BY observed_at"
+            )
         ]
         connection.execute(
             "CREATE TABLE IF NOT EXISTS collection_state "
