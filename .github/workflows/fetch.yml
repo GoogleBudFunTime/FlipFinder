@@ -30,6 +30,7 @@ jobs:
   fetch:
     name: Fetch marketplace data
     runs-on: ubuntu-24.04
+    environment: marketplace
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +55,8 @@ jobs:
       - name: Fetch public listings and report per-source outcomes
         env:
           PLAYWRIGHT_CHROMIUM_PATH: /usr/bin/google-chrome
+          FACEBOOK_EMAIL: ${{ secrets.FACEBOOK_EMAIL }}
+          FACEBOOK_PASSWORD: ${{ secrets.FACEBOOK_PASSWORD }}
         run: uv run --package flipfinder-engine flipfinder --collect --output data/public/data/opportunities.json
       - name: Validate public dataset artifact
         run: uv run --package flipfinder-engine flipfinder --verify-pages data/public

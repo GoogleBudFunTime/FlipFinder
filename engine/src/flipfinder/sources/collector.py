@@ -57,10 +57,13 @@ class AccessBlocked(RuntimeError):
     pass
 
 
-def check_access(status: int, url: str, text: str) -> None:
+def check_access(status: int, url: str, text: str, *, allow_login: bool = False) -> None:
+    blocked_paths = ("/checkpoint", "/challenge", "/two_step_verification", "/two_factor") + (
+        () if allow_login else ("/login",)
+    )
     if (
         status in (401, 403, 429)
-        or any(x in urlparse(url).path.lower() for x in ("/login", "/checkpoint", "/challenge"))
+        or any(x in urlparse(url).path.lower() for x in blocked_paths)
         or re.search(
             r"verify you are human|access denied|unusual traffic|security check|"
             r"captcha|temporarily blocked",
@@ -73,6 +76,40 @@ def check_access(status: int, url: str, text: str) -> None:
         )
     if status >= 400:
         raise RuntimeError("Marketplace returned an unsuccessful page; collection stopped.")
+
+
+async def sign_in_facebook(page: Page) -> None:
+    email = os.environ.get("FACEBOOK_EMAIL", "")
+    password = os.environ.get("FACEBOOK_PASSWORD", "")
+    if not email and not password:
+        return
+    if not email or not password:
+        raise AccessBlocked("Both Facebook secrets must be configured; stopped without retry.")
+    try:
+        await asyncio.sleep(2)
+        response = await page.goto(
+            "https://www.facebook.com/login/", wait_until="domcontentloaded", timeout=30000
+        )
+        if response is None or urlparse(page.url).hostname not in (
+            "facebook.com",
+            "www.facebook.com",
+        ):
+            raise AccessBlocked("Trusted Facebook sign-in page unavailable; stopped without retry.")
+        text = await page.locator("body").inner_text(timeout=15000)
+        check_access(response.status, page.url, text, allow_login=True)
+        await page.locator("input#email").fill(email, timeout=10000)
+        await page.locator("input#pass").fill(password, timeout=10000)
+        await page.locator('button[name="login"]').click(timeout=10000)
+        await page.wait_for_url(
+            lambda url: "/login" not in urlparse(url).path,
+            wait_until="domcontentloaded",
+            timeout=15000,
+        )
+        check_access(200, page.url, await page.locator("body").inner_text(timeout=10000))
+    except PlaywrightError:
+        raise AccessBlocked(
+            "Facebook sign-in needs manual verification; stopped without retry."
+        ) from None
 
 
 def cents(value: object) -> int:
@@ -357,7 +394,10 @@ async def collect() -> CollectionResult:
                 context = await browser.new_context(locale="en-NZ")
                 attempted = datetime.now(UTC).isoformat()
                 try:
-                    found, coverage = await collect_source(await context.new_page(), marketplace)
+                    page = await context.new_page()
+                    if marketplace == "facebook":
+                        await sign_in_facebook(page)
+                    found, coverage = await collect_source(page, marketplace)
                     listings.extend(found)
                     status = (
                         "blocked"

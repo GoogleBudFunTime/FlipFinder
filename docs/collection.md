@@ -56,7 +56,24 @@ Public Playwright navigation currently redirects to login. An account must be
 created and verified manually by its owner. Credentials can be stored as GitHub
 environment **secrets**, not plaintext variables, scoped only to trusted fetch
 code. Secrets do not eliminate two-factor verification or hosted-runner account
-checkpoints. No credential inputs or login automation are enabled here. Live
-authenticated collection needs an approved setup and verification; a private
-manually authenticated runner avoids exporting session state into public workflows.
-Never send passwords in chat or commit cookies.
+checkpoints. Optional standard Playwright form sign-in is available:
+
+1. Manually create or choose an authorised account and finish its verification.
+   An account also needs actual Marketplace access; credentials alone do not grant it.
+2. In GitHub Settings → Environments → `marketplace`, add environment secrets
+   `FACEBOOK_EMAIL` and `FACEBOOK_PASSWORD`. Restrict this environment to trusted
+   `main` fetch code. Do not use plaintext environment variables.
+3. Run **Fetch data** manually. Both secrets are passed only to its collection step.
+   With neither secret, public-only collection continues. A single configured secret
+   fails closed before any login navigation.
+4. The collector submits the ordinary login form once. It stops on invalid login,
+   two-factor/checkpoint/challenge, denial or unsupported page format. Complete any
+   required verification manually; no challenge solving or automatic retry exists.
+
+Authentication stays in that fresh in-memory source context and is discarded on
+close. Cookies, browser state, passwords, private messages and account details are
+never saved to history, dataset artifacts, Pages or workflow logs. **Publish site**
+does not receive Facebook secrets. No account or secret has been provisioned by
+this implementation, and authenticated live compatibility remains unverified.
+A private manually authenticated runner is an alternative if hosted verification
+is required. Never send passwords in chat or commit cookies.

@@ -482,3 +482,23 @@
   sampling, not every marketplace listing or a profitability guarantee. FF-003
   remains false because permitted authenticated Facebook access/live parsing is
   not established; FF-016 remains explicitly deferred.
+
+## Session 22 — 2026-12-04 — optional private Facebook credentials (FF-003 partial)
+
+- Wired optional `FACEBOOK_EMAIL` / `FACEBOOK_PASSWORD` environment secrets into
+  only the trusted Fetch data collection step, using the `marketplace` GitHub
+  environment. Neither secret means unchanged public-only collection; incomplete
+  configuration stops before login. Publish site never receives these credentials.
+- Standard Playwright opens the genuine Facebook login form once, validates the
+  origin before entering credentials, waits for navigation and stops on denied
+  login, checkpoint/two-factor/challenge or unsupported form. Errors are static
+  and redact underlying Playwright context; there is no retry, challenge solving,
+  saved cookie/session file, tracing or account-data publication.
+- Documented manual account creation/verification, environment secret setup and
+  manual fetch verification in `docs/collection.md`. No account/secret values or
+  repository settings were provisioned; live authenticated compatibility cannot
+  be claimed before owner setup. FF-003 remains false.
+- Eight meaningful auth tests verify unset/incomplete secrets, one ordinary login,
+  no state export, untrusted origin/403/checkpoint/two-factor stops before filling,
+  post-submit verification stop and exception redaction/no retry. Together with nine
+  collector tests, 17 passed; Ruff and both workflow actionlint checks passed.
