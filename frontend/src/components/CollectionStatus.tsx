@@ -1,7 +1,6 @@
 import type { Dataset } from '@/lib/dataset'
-import { money } from '@/lib/ledger'
-import { isFreshEvidence } from '@/lib/evidence'
 import { Button } from '@/components/ui/button'
+import { FetchedListings } from '@/components/FetchedListings'
 
 const sourceName = {
   facebook: 'Facebook Marketplace',
@@ -120,79 +119,7 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
           )
         })}
       </ul>
-      <h3>Fetched listings · {dataset.listings.length}</h3>
-      <p>
-        Source observations remain visible while full-cost, sale-time or
-        condition evidence is missing. Only eligible items appear in the
-        cash-safe recommendations below.
-      </p>
-      {!dataset.listings.length ? (
-        <p>
-          No verified listings are available. Check the source outcomes above.
-        </p>
-      ) : (
-        <ul className="record-list">
-          {dataset.listings.map((item) => (
-            <li key={`${item.marketplace}:${item.id}`}>
-              <div>
-                <h4>{item.title}</h4>
-                <p>
-                  {sourceName[item.marketplace]} ·{' '}
-                  {item.category ?? 'Uncategorised'} ·{' '}
-                  {item.location ?? 'Location unknown'} ·{' '}
-                  {money(item.price_cents)}
-                </p>
-                <p>
-                  {item.availability} ·{' '}
-                  {isFreshEvidence(item.observed_on, 7)
-                    ? 'Recent observation'
-                    : 'Stale or undated evidence'}{' '}
-                  · observed {item.observed_on ?? 'unknown'}
-                </p>
-                <p>
-                  Inbound delivery:{' '}
-                  {item.delivery_cents === null
-                    ? 'Unknown'
-                    : money(item.delivery_cents)}
-                  {item.delivery_note ? ` · ${item.delivery_note}` : ''}
-                </p>
-                <details>
-                  <summary>Evidence and listing details</summary>
-                  <p>
-                    Model: {item.model ?? 'Unknown'} · condition:{' '}
-                    {item.source_condition ?? item.condition ?? 'Unknown'} ·
-                    listed: {item.listed_on ?? 'Unknown'}
-                  </p>
-                  <p>
-                    {Object.entries(item.specifications ?? {})
-                      .map(([key, value]) => `${key}: ${value}`)
-                      .join(' · ') || 'Exact specifications are unverified.'}
-                  </p>
-                  <p>
-                    {item.description ??
-                      'No verified product description available.'}
-                  </p>
-                  <p>
-                    {dataset.rankings.find(
-                      (x) =>
-                        x.listing_id === item.id &&
-                        x.marketplace === item.marketplace,
-                    )?.reason ?? 'Insufficient evidence for ranking.'}
-                  </p>
-                  <p>
-                    {item.images.length} public image reference
-                    {item.images.length === 1 ? '' : 's'} captured. Photos are
-                    available on the original listing.
-                  </p>
-                </details>
-                <a href={item.url} target="_blank" rel="noopener noreferrer">
-                  Open original listing ↗
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <FetchedListings dataset={dataset} />
     </section>
   )
 }

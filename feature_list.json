@@ -195,6 +195,6 @@
       "Verify filter intersections, counts, reset, sorting and no-match feedback with representative mixed-category data.",
       "Exercise pointer and keyboard interactions in both themes at desktop, 390px and 320px widths without overflow."
     ],
-    "passes": false
+    "passes": true
   }
 ]

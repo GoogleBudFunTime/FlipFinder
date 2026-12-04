@@ -1,0 +1,257 @@
+import { useState } from 'react'
+import type { Dataset } from '@/lib/dataset'
+import { money, parseMoney } from '@/lib/ledger'
+import { isFreshEvidence } from '@/lib/evidence'
+import { filterListings } from '@/lib/listing-filters'
+import { Button } from '@/components/ui/button'
+
+const defaults = {
+  query: '',
+  category: '',
+  source: '',
+  availability: '',
+  freshness: '',
+  minimumPrice: '',
+  maximumPrice: '',
+  sort: 'recent',
+}
+const sourceName = {
+  facebook: 'Facebook Marketplace',
+  trademe: 'Trade Me',
+} as const
+
+export function FetchedListings({ dataset }: { dataset: Dataset }) {
+  const [filters, setFilters] = useState(defaults)
+  let error = ''
+  let minimumPrice: number | null = null
+  let maximumPrice: number | null = null
+  try {
+    minimumPrice = filters.minimumPrice
+      ? parseMoney(filters.minimumPrice)
+      : null
+    maximumPrice = filters.maximumPrice
+      ? parseMoney(filters.maximumPrice)
+      : null
+    if (
+      minimumPrice !== null &&
+      maximumPrice !== null &&
+      minimumPrice > maximumPrice
+    )
+      error = 'Minimum price cannot exceed maximum price.'
+  } catch {
+    error = 'Enter prices in $NZ with up to two decimal places.'
+  }
+  const listings = error
+    ? []
+    : filterListings(dataset.listings, {
+        ...filters,
+        minimumPrice,
+        maximumPrice,
+      })
+  const categories = [
+    ...new Set(
+      dataset.listings.map((item) => item.category ?? 'uncategorised'),
+    ),
+  ].sort()
+  function update(key: keyof typeof defaults, value: string) {
+    setFilters({ ...filters, [key]: value })
+  }
+  return (
+    <section
+      className="ledger fetched-listings"
+      aria-labelledby="fetched-listings-title"
+    >
+      <h3 id="fetched-listings-title">
+        Fetched listings · {dataset.listings.length}
+      </h3>
+      <p>
+        Search all fetched observations, including items that still lack enough
+        cost or sale evidence for a recommendation. Filters change this view
+        only.
+      </p>
+      <div
+        className="ledger-form"
+        role="search"
+        aria-label="Search and filter fetched listings"
+      >
+        <label>
+          Search fetched listings
+          <input
+            type="search"
+            value={filters.query}
+            placeholder="Title, model, description or location"
+            onChange={(event) => update('query', event.target.value)}
+          />
+        </label>
+        <label>
+          Fetched category
+          <select
+            value={filters.category}
+            onChange={(event) => update('category', event.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Fetched source
+          <select
+            value={filters.source}
+            onChange={(event) => update('source', event.target.value)}
+          >
+            <option value="">Both marketplaces</option>
+            <option value="trademe">Trade Me</option>
+            <option value="facebook">Facebook Marketplace</option>
+          </select>
+        </label>
+        <label>
+          Availability
+          <select
+            value={filters.availability}
+            onChange={(event) => update('availability', event.target.value)}
+          >
+            <option value="">Any availability</option>
+            <option value="active">Active</option>
+            <option value="unavailable">Unavailable</option>
+            <option value="unknown">Unverified</option>
+          </select>
+        </label>
+        <label>
+          Evidence freshness
+          <select
+            value={filters.freshness}
+            onChange={(event) => update('freshness', event.target.value)}
+          >
+            <option value="">All observation dates</option>
+            <option value="recent">Recent — last 7 days</option>
+            <option value="stale">Stale, future or undated</option>
+          </select>
+        </label>
+        <label>
+          Minimum price ($NZ)
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            value={filters.minimumPrice}
+            onChange={(event) => update('minimumPrice', event.target.value)}
+            aria-invalid={!!error}
+            aria-describedby={error ? 'listing-filter-error' : undefined}
+          />
+        </label>
+        <label>
+          Maximum price ($NZ)
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            value={filters.maximumPrice}
+            onChange={(event) => update('maximumPrice', event.target.value)}
+            aria-invalid={!!error}
+            aria-describedby={error ? 'listing-filter-error' : undefined}
+          />
+        </label>
+        <label>
+          Sort fetched listings
+          <select
+            value={filters.sort}
+            onChange={(event) => update('sort', event.target.value)}
+          >
+            <option value="recent">Most recently observed</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="title">Title: A–Z</option>
+          </select>
+        </label>
+        <div className="form-actions">
+          <Button onClick={() => setFilters(defaults)}>
+            Clear listing filters
+          </Button>
+        </div>
+      </div>
+      {error && (
+        <p id="listing-filter-error" role="alert">
+          {error}
+        </p>
+      )}
+      <p role="status" aria-live="polite">
+        Showing {listings.length} of {dataset.listings.length} fetched listings
+      </p>
+      {!listings.length ? (
+        <p>
+          {dataset.listings.length
+            ? 'No listings match these filters. Change the search or clear listing filters.'
+            : 'No verified listings are available. Check the source outcomes above.'}
+        </p>
+      ) : (
+        <ul className="record-list" aria-label="Filtered fetched listings">
+          {listings.map((item) => (
+            <li key={`${item.marketplace}:${item.id}`}>
+              <div>
+                <h4>{item.title}</h4>
+                <p>
+                  {sourceName[item.marketplace]} ·{' '}
+                  {item.category ?? 'Uncategorised'} ·{' '}
+                  {item.location ?? 'Location unknown'} ·{' '}
+                  {money(item.price_cents)}
+                </p>
+                <p>
+                  {item.availability} ·{' '}
+                  {isFreshEvidence(item.observed_on, 7)
+                    ? 'Recent observation'
+                    : 'Stale or undated evidence'}{' '}
+                  · observed {item.observed_on ?? 'unknown'}
+                </p>
+                <p>
+                  Inbound delivery:{' '}
+                  {item.delivery_cents === null
+                    ? 'Unknown'
+                    : money(item.delivery_cents)}
+                  {item.delivery_note ? ` · ${item.delivery_note}` : ''}
+                </p>
+                <details>
+                  <summary>Evidence and listing details</summary>
+                  <p>
+                    Model: {item.model ?? 'Unknown'} · condition:{' '}
+                    {item.source_condition ?? item.condition ?? 'Unknown'} ·
+                    listed: {item.listed_on ?? 'Unknown'}
+                  </p>
+                  <p>
+                    {Object.entries(item.specifications ?? {})
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join(' · ') || 'Exact specifications are unverified.'}
+                  </p>
+                  <p>
+                    {item.description ??
+                      'No verified product description available.'}
+                  </p>
+                  <p>
+                    {dataset.rankings.find(
+                      (x) =>
+                        x.listing_id === item.id &&
+                        x.marketplace === item.marketplace,
+                    )?.reason ?? 'Insufficient evidence for ranking.'}
+                  </p>
+                  <p>
+                    {item.images.length} public image reference
+                    {item.images.length === 1 ? '' : 's'} captured. Photos are
+                    available on the original listing.
+                  </p>
+                </details>
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  Open original listing ↗
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

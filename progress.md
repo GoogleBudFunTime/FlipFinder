@@ -438,3 +438,25 @@
   Split workflows are hosted: Fetch data 47289306555 and chained Publish site
   47289458896 succeeded. The initial site-only run correctly failed before a fetch
   artifact existed, rather than deploying fallback data.
+
+## Session 20 — 2026-12-04 — fetched-list search and filters (FF-018)
+
+- Added immediate client-side search across title, model, description, location
+  and specifications; intersecting source/category/availability/freshness/exact
+  NZD price filters; recent/price/title sorts; visible result counts and reset.
+  Fetched observations remain independently searchable even when profitability
+  evidence is incomplete. No dataset or local financial records are written.
+- Reused semantic theme tokens, existing 44px/16px ledger form controls and safe
+  original-listing disclosures. Invalid decimals/ranges show accessible feedback;
+  empty and no-match states remain explicit. No extra dependency or animation.
+- Verified 33 frontend tests (including mixed-category search/filter boundaries,
+  sorting and input immutability), TypeScript/production build and ESLint. Browser
+  assertions covered search, intersecting no-match/counts, source+availability+
+  freshness+inclusive exact-price selection, decimal errors and keyboard reset;
+  local storage remained byte-for-byte unchanged. Both themes at 1440x900,
+  390x844 and 320px had no horizontal overflow. Screenshots:
+  `/tmp/opencode/listing-filters-{width}-{theme}.png`, error and no-match variants;
+  inspected mobile dark. FF-018 passes.
+- FF-017 awaits the corrected live multi-category collection outcome. Facebook
+  remains login-blocked; no secret values, saved sessions or private records were
+  added to the repository or public dataset.
