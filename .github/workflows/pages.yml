@@ -1,0 +1,82 @@
+name: Daily discovery and Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 17 * * *'
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --all-packages --group dev
+      - name: Verify before publication
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm test
+          uv run --package flipfinder-engine ruff check .
+          uv run --package flipfinder-engine ruff format --check .
+          uv run --package flipfinder-engine pytest
+      - name: Restore previous successful engine history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow pages.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$previous" ]; then
+            gh run download "$previous" --name engine-history --dir data
+            test -s data/history.sqlite
+          fi
+      - name: Publish discovery dataset
+        # Scaffold only: adapters are not connected, so status stays not_configured.
+        # Install Chromium and call verified adapters here when FF-003 is implemented.
+        run: uv run --package flipfinder-engine flipfinder
+      - name: Build for the repository Pages path
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: pnpm build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: engine-history
+          path: data/history.sqlite
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

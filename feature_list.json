@@ -1,0 +1,178 @@
+[
+  {
+    "id": "FF-001",
+    "category": "foundation",
+    "description": "Reproducible uv/pnpm monorepo with locked dependencies, strict frontend, Python engine, lint, tests and production build.",
+    "steps": [
+      "Run ./init.sh check from a clean checkout.",
+      "Verify the Python import/export and frontend data-contract tests pass."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-002",
+    "category": "interface",
+    "description": "Responsive three-section dashboard shell with dark/light themes and honest discovery loading, empty and error states.",
+    "steps": [
+      "Check all three navigation destinations at desktop, 390px and 320px widths.",
+      "Use keyboard navigation and theme switching; exercise failed data load and retry.",
+      "Verify no fabricated listings, profit or successful scan timestamp appears."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-003",
+    "category": "discovery",
+    "description": "Authorised daily Playwright collection from NZ Facebook Marketplace and Trade Me with source health and truthful freshness.",
+    "steps": [
+      "Confirm permitted URLs, access method and rate limits; implement and verify both adapters against representative fixtures and authorised live pages.",
+      "Capture descriptions, models/specs, condition, price, images, location, URL, listing date and pickup/delivery costs.",
+      "Stop on access denial, login challenges or unavailable permission; show permitted alternatives.",
+      "Verify daily workflow performs real collection and only advances scan timestamps on success."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-004",
+    "category": "persistence",
+    "description": "SQLite marketplace history survives daily Actions runs and only validated public JSON is deployed to GitHub Pages.",
+    "steps": [
+      "Run two hosted refreshes and verify previous observations survive.",
+      "Fail on missing expected history; test recovery and document retention expiry.",
+      "Verify deployed content excludes SQLite, credentials and personal records."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-005",
+    "category": "discovery",
+    "description": "Deduplicate source and cross-market listings, suppress bought/dismissed entries and remove verified unavailable goods.",
+    "steps": [
+      "Test duplicate IDs, cross-postings, similar-but-distinct items and changing asking prices.",
+      "Verify dismissal review/restore and bought suppression remain user-specific.",
+      "Verify unavailable listing checks and stale/partial-source handling."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-006",
+    "category": "valuation",
+    "description": "Conservative model/condition median resale valuation with comparable counts, outlier filtering and distinct verified-sale versus asking-price evidence.",
+    "steps": [
+      "Test matched and mismatched models, condition, sparse data and outliers.",
+      "Exclude subjective, speculative, luxury-authentication and complex-repair goods.",
+      "Verify low-evidence items are flagged or excluded and estimates never invent verified sales."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-007",
+    "category": "ranking",
+    "description": "Rank realistic expected net profit/day using full NZD costs, conservative selling time, confidence, demand, saturation and simple-repair effort.",
+    "steps": [
+      "Test every cost term, nonzero delivery, unknown delivery, low confidence and slow selling times.",
+      "Record work, materials, time, value uplift and incremental profit; prefer approximately ten-minute-or-less work.",
+      "Verify uncertainty cannot dominate ranking and no distance/travel score is used."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-008",
+    "category": "ranking",
+    "description": "Personalised cash-safe allocation and configurable minimum profit/profit-day, purchase-price and bankroll-percentage limits.",
+    "steps": [
+      "Distinguish cash, inventory capital and total bankroll in eligibility.",
+      "Reject opportunities above full available upfront cash or single-item limits.",
+      "Verify dynamic exposure and all preference changes recompute locally."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-009",
+    "category": "interface",
+    "description": "Complete sortable/filterable FlipFind List with evidence, profit/day emphasis, original links, cost breakdown, rationale and confirmed Bought/Dismiss actions.",
+    "steps": [
+      "Verify all required fields and sorting/filtering by profit, price, category, source, time, exposure and confidence.",
+      "Confirm actual purchase cost before debiting cash and adding inventory.",
+      "Dismiss without financial changes and review dismissed items."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-010",
+    "category": "accounting",
+    "description": "Browser-local bankroll ledger with deposits, withdrawals, purchases, inventory-at-cost and realised profit in integer NZD cents.",
+    "steps": [
+      "Verify deposit 300, buy 200, sell 260 less 10 gives final cash/bankroll 350 and realised profit 50 NZD.",
+      "Verify deposits/withdrawals are not profit; purchases retain inventory value.",
+      "Test fees, delivery, repairs, other expenses, cash limits and duplicate actions."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-011",
+    "category": "accounting",
+    "description": "Editable purchase/sale flip log with consistent balances, transaction history, export/import backups and validated migrations.",
+    "steps": [
+      "Record and edit required dates, platforms, URLs, prices, expenses, notes and status.",
+      "Verify edits cannot double-credit proceeds or corrupt historical balances.",
+      "Round-trip backups and reject malformed or incompatible imports without data loss."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-012",
+    "category": "analytics",
+    "description": "Bankroll and flip performance totals plus bankroll, realised-profit, completed-flip and average-profit/day graphs.",
+    "steps": [
+      "Verify purchases, revenue, realised profit, completed count, averages and inventory count against ledger fixtures.",
+      "Check empty, same-day, loss and zero-denominator cases.",
+      "Verify four accessible responsive graphs and matching transaction history."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-013",
+    "category": "inventory",
+    "description": "Inventory ageing with original estimates, fresh comparables and advisory revised prices/profit to release tied-up capital.",
+    "steps": [
+      "Test recent, approaching, overdue and long-held inventory against original sale-time estimates.",
+      "Show current evidence freshness, suggested resale and resulting profit/loss.",
+      "Verify suggestions never change external prices or mark items sold."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-014",
+    "category": "achievements",
+    "description": "Funny objective achievements with progress, locked states and unlock dates derived from real flipping results.",
+    "steps": [
+      "Define thresholds for first/count/profit/bankroll/category/speed/high-return/cleaning/bargain milestones.",
+      "Verify automatic non-duplicate unlocks and documented ledger-edit behaviour.",
+      "Display First Blood, Marketplace Menace, The Money Printer, Camera Roll, Wheel Deal, Speed Demon, Dumpster Diver, The Lowball Legend and Financial Menace."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-015",
+    "category": "calibration",
+    "description": "Privacy-preserving estimate-versus-actual tracking and conservative resale/time/profit/repair-effort calibration without AI.",
+    "steps": [
+      "Record original estimates and realised outcomes without overwriting history.",
+      "Test calibration on sparse data and outliers.",
+      "Verify private outcomes never enter public datasets without an explicit approved sharing design."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-016",
+    "category": "future",
+    "description": "Invited private accounts and cross-device sync with shared discovery and strictly isolated finances, inventory, activity, achievements and preferences.",
+    "steps": [
+      "Resolve authentication and private-write architecture beyond static Pages before implementation.",
+      "Test access isolation between invited users and cross-device backup/sync.",
+      "Never present browser-local profiles as authenticated private accounts."
+    ],
+    "passes": false
+  }
+]

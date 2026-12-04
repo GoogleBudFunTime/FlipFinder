@@ -1,0 +1,42 @@
+import { z } from 'zod'
+
+export const datasetSchema = z.object({
+  schema_version: z.literal(1),
+  currency: z.literal('NZD'),
+  generated_at: z.iso.datetime({ offset: true }),
+  last_scan_completed_at: z.iso.datetime({ offset: true }).nullable(),
+  source_status: z.enum(['not_configured', 'imported']),
+  listings: z.array(
+    z.object({
+      id: z.string().min(1),
+      marketplace: z.enum(['facebook', 'trademe']),
+      title: z.string().min(1),
+      url: z.url().refine((value) => {
+        const url = new URL(value)
+        return (
+          !url.username &&
+          !url.password &&
+          url.protocol === 'https:' &&
+          ((['facebook.com', 'www.facebook.com'].includes(url.hostname) &&
+            url.pathname.startsWith('/marketplace/item/')) ||
+            ['trademe.co.nz', 'www.trademe.co.nz'].includes(url.hostname))
+        )
+      }, 'Expected an HTTPS marketplace listing URL'),
+      price_cents: z.number().int().nonnegative(),
+      delivery_cents: z.number().int().nonnegative().nullable(),
+      location: z.string().nullable(),
+    }),
+  ),
+})
+
+export type Dataset = z.infer<typeof datasetSchema>
+
+export async function loadDataset(signal: AbortSignal): Promise<Dataset> {
+  const response = await fetch(
+    `${import.meta.env.BASE_URL}data/opportunities.json`,
+    { signal, cache: 'no-cache' },
+  )
+  if (!response.ok)
+    throw new Error('Discovery data could not be loaded. Please try again.')
+  return datasetSchema.parse(await response.json())
+}

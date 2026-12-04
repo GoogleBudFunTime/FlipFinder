@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { datasetSchema } from './dataset'
+
+const empty = {
+  schema_version: 1,
+  currency: 'NZD',
+  generated_at: '2026-12-04T00:00:00Z',
+  last_scan_completed_at: null,
+  source_status: 'not_configured',
+  listings: [],
+}
+
+describe('public discovery contract', () => {
+  it('reads the engine-generated public dataset', () => {
+    const publication = JSON.parse(
+      readFileSync(
+        new URL('../../public/data/opportunities.json', import.meta.url),
+        'utf8',
+      ),
+    )
+    expect(datasetSchema.parse(publication).currency).toBe('NZD')
+  })
+  it('accepts an honest unconfigured empty dataset', () => {
+    expect(datasetSchema.parse(empty).last_scan_completed_at).toBeNull()
+  })
+  it('rejects non-NZD datasets and unsafe listing links', () => {
+    expect(datasetSchema.safeParse({ ...empty, currency: 'USD' }).success).toBe(
+      false,
+    )
+    expect(
+      datasetSchema.safeParse({
+        ...empty,
+        listings: [
+          {
+            id: '1',
+            marketplace: 'trademe',
+            title: 'Camera',
+            url: 'javascript:alert(1)',
+            price_cents: 5000,
+            delivery_cents: null,
+            location: null,
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+})

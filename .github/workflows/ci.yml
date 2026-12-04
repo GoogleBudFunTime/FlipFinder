@@ -1,0 +1,33 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --all-packages --group dev
+      - run: pnpm format:check
+      - run: pnpm lint && pnpm test && pnpm build
+      - run: uv run --package flipfinder-engine ruff check .
+      - run: uv run --package flipfinder-engine ruff format --check .
+      - run: uv run --package flipfinder-engine pytest
+      - name: Verify the engine publication contract
+        run: uv run --package flipfinder-engine flipfinder --database /tmp/history.sqlite --output /tmp/opportunities.json

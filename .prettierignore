@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+uv.lock
+.venv
+node_modules
+frontend/dist
+frontend/public/data
+data
+LICENSE
