@@ -98,3 +98,22 @@
   `/tmp/opencode/ff011-{1440,390,320}-{light,dark}.png`. FF-011 passes.
 - Next: FF-012 local performance analytics. External collection/hosted blockers
   remain unchanged; account/sync stays deferred under FF-016.
+
+## Session 5 — 2026-12-04 — FF-012 performance analytics
+
+- Extended the authoritative ledger replay with acquisition totals, gross revenue,
+  completed count, averages and chronological snapshots. Inventory remains at cost.
+  Profit/day divides realised profit by total completed-item holding days, minimum
+  one day per item; no completed items gives zero. The definition is visible in UI.
+- Added four responsive SVG graphs: bankroll, realised profit, completed flips and
+  average profit/day. Dates use elapsed calendar spacing, same-day transactions
+  collapse to final balances, losses retain negative scale, and labelled exact
+  data tables are keyboard-expandable. Existing transaction history is retained.
+- Checks: 13 frontend tests, build and lint passed. Fixtures cover empty history,
+  same-day sale, holding-day loss, totals and zero denominator. Browser verified
+  four graphs, matching loss table, empty history and keyboard table expansion.
+- Both themes checked at 1440×900, 390×844 and 320×844; no overflow or console
+  errors. Screenshots `/tmp/opencode/ff012-{1440,390,320}-{light,dark}.png` and
+  `/tmp/opencode/ff012-empty.png`; desktop/mobile images inspected. FF-012 passes.
+- Next: inspect remaining discovery/valuation dependencies and objective
+  achievements; live collection and hosted checks retain their recorded blockers.

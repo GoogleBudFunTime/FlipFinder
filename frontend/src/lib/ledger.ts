@@ -112,6 +112,18 @@ export function ledgerTotals(ledger: Ledger) {
   let realisedProfit = 0
   let deposits = 0
   let withdrawals = 0
+  let inventoryCapital = 0
+  let purchases = 0
+  let revenue = 0
+  let completedCount = 0
+  let holdingDays = 0
+  const timeline: {
+    date: string
+    bankroll: number
+    realisedProfit: number
+    completedCount: number
+    averageProfitPerDay: number
+  }[] = []
   const ids = new Set<string>()
   const inventory = new Map<string, Purchase>()
   const transactions = [...ledger.transactions].sort((a, b) =>
@@ -132,6 +144,8 @@ export function ledgerTotals(ledger: Ledger) {
         break
       case 'purchase':
         cash = safe(cash - purchaseCost(entry))
+        inventoryCapital = safe(inventoryCapital + purchaseCost(entry))
+        purchases = safe(purchases + purchaseCost(entry))
         inventory.set(entry.id, entry)
         break
       case 'sale': {
@@ -145,17 +159,29 @@ export function ledgerTotals(ledger: Ledger) {
         )
         cash = safe(cash + proceeds)
         realisedProfit = safe(realisedProfit + proceeds - purchaseCost(item))
+        inventoryCapital = safe(inventoryCapital - purchaseCost(item))
+        revenue = safe(revenue + entry.price)
+        completedCount++
+        holdingDays += Math.max(
+          1,
+          (Date.parse(entry.date) - Date.parse(item.date)) / 86_400_000,
+        )
         inventory.delete(entry.purchaseId)
         break
       }
     }
     if (cash < 0)
       throw new Error('Not enough available cash on this transaction date.')
+    timeline.push({
+      date: entry.date,
+      bankroll: safe(cash + inventoryCapital),
+      realisedProfit,
+      completedCount,
+      averageProfitPerDay: holdingDays
+        ? Math.round(realisedProfit / holdingDays)
+        : 0,
+    })
   }
-  const inventoryCapital = [...inventory.values()].reduce(
-    (total, item) => safe(total + purchaseCost(item)),
-    0,
-  )
   return {
     cash,
     inventoryCapital,
@@ -163,6 +189,16 @@ export function ledgerTotals(ledger: Ledger) {
     realisedProfit,
     deposits,
     withdrawals,
+    purchases,
+    revenue,
+    completedCount,
+    averageProfit: completedCount
+      ? Math.round(realisedProfit / completedCount)
+      : 0,
+    averageProfitPerDay: holdingDays
+      ? Math.round(realisedProfit / holdingDays)
+      : 0,
+    timeline,
     inventory: [...inventory.values()],
     transactions,
   }

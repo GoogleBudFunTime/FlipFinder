@@ -451,6 +451,62 @@ footer {
   display: inline-block;
   padding-block: 12px;
 }
+.performance-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.performance-charts figure {
+  margin: 0;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.performance-charts figcaption {
+  color: var(--muted-foreground);
+}
+.performance-charts figcaption strong {
+  display: block;
+  color: var(--foreground);
+  font-size: 24px;
+  margin-top: 8px;
+}
+.performance-charts svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-range {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  gap: 8px;
+}
+.performance-charts summary {
+  cursor: pointer;
+  padding-block: 14px;
+  min-height: 44px;
+}
+.performance-charts table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+.performance-charts th,
+.performance-charts td {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .performance-charts {
+    grid-template-columns: 1fr;
+  }
+}
 .form-feedback {
   border-left: 3px solid var(--foreground);
   padding: 12px;

@@ -183,4 +183,41 @@ describe('local ledger', () => {
       }),
     ).toThrow()
   })
+  it('calculates performance using completed holding days and includes losses', () => {
+    expect(ledgerTotals(emptyLedger)).toMatchObject({
+      purchases: 0,
+      revenue: 0,
+      completedCount: 0,
+      averageProfit: 0,
+      averageProfitPerDay: 0,
+      timeline: [],
+    })
+    const sameDay = ledger(deposit, purchase, { ...sale, date: purchase.date })
+    expect(ledgerTotals(sameDay)).toMatchObject({
+      purchases: 20000,
+      revenue: 26000,
+      completedCount: 1,
+      averageProfit: 5000,
+      averageProfitPerDay: 5000,
+    })
+    const delayedLoss = ledger(deposit, purchase, {
+      ...sale,
+      date: '2026-12-04',
+      price: 19000,
+    })
+    expect(ledgerTotals(delayedLoss)).toMatchObject({
+      completedCount: 1,
+      realisedProfit: -2000,
+      averageProfit: -2000,
+      averageProfitPerDay: -1000,
+    })
+    expect(ledgerTotals(delayedLoss).timeline.at(-1)).toMatchObject({
+      date: '2026-12-04',
+      bankroll: 28000,
+      realisedProfit: -2000,
+      completedCount: 1,
+      averageProfitPerDay: -1000,
+    })
+    expect(ledgerTotals(ledger(deposit, purchase)).averageProfitPerDay).toBe(0)
+  })
 })

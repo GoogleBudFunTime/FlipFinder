@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { Performance } from '@/components/Performance'
 import {
   addTransaction,
   editTransaction,
@@ -515,6 +516,7 @@ export function Bankroll() {
           </p>
         )}
       </section>
+      <Performance ledger={state.ledger} />
       <section
         className="opportunities ledger-section"
         aria-labelledby="history-title"
