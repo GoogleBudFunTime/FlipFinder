@@ -140,3 +140,27 @@
   Desktop/mobile images inspected. FF-014 passes; no notifications were added.
 - Next: private estimate-versus-actual calibration (FF-015), then remaining
   marketplace dependencies and account architecture blockers.
+
+## Session 7 — 2026-12-04 — FF-015 private calibration
+
+- New purchases can optionally record a clearly manual original resale, costs,
+  holding-time and effort baseline. Baselines are frozen by the edit boundary;
+  actual edits replay outcomes without rewriting the original estimate.
+- Added per-item estimate/actual comparisons and five conservative median-error
+  advisory summaries. At least five outcomes are required per metric; missing
+  actual effort never counts. Adjustments cannot raise resale/profit or lower
+  holding-time, preparation or material-cost estimates. No automatic market
+  recommendation or verified-sale claim is made from a manual baseline.
+- V4 backups retain baselines; strict v1–3 migrations retain existing history.
+  All outcome/calibration code consumes browser-local ledger data only. Public
+  engine publication has no path to these records, and no upload was added.
+- Checks: 19 frontend tests, build and lint passed. Tests cover sparse evidence,
+  a large outlier, all five median adjustments, missing effort, immutable baselines,
+  actual-cost corrections and JSON round trips. Browser recorded a purchase
+  baseline and sale: resale 30→25, profit 20→15, holding 2→1 days, effort 5→10
+  minutes, with one-outcome insufficient-evidence states.
+- Checked both themes at 1440×900, 390×844 and 320×844; no horizontal overflow.
+  Captured `/tmp/opencode/ff015-{1440,390,320}-{light,dark}.png` and inspected
+  desktop/mobile panels. FF-015 passes.
+- Next: review outstanding marketplace/history dependencies and FF-016's
+  explicitly deferred authentication/private-write design.

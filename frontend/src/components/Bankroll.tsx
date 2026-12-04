@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Performance } from '@/components/Performance'
+import { Calibration } from '@/components/Calibration'
 import {
   addTransaction,
   editTransaction,
@@ -53,6 +54,7 @@ export function Bankroll() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState('')
   const [editing, setEditing] = useState<Transaction | null>(null)
+  const [recordEstimate, setRecordEstimate] = useState(false)
   const [pendingImport, setPendingImport] = useState<{
     ledger: Ledger
     original: string | null
@@ -126,6 +128,25 @@ export function Bankroll() {
                 ...(text('workMinutes')
                   ? { workMinutes: Number(text('workMinutes')) }
                   : {}),
+                ...(editing?.kind === 'purchase' && editing.estimate
+                  ? { estimate: editing.estimate }
+                  : !editing && text('estimateResale')
+                    ? {
+                        estimate: {
+                          recordedAt: new Date().toISOString(),
+                          resale: amount('estimateResale'),
+                          sellingCosts: amount('estimateSellingCosts'),
+                          acquisitionCost:
+                            amount('price') +
+                            amount('delivery') +
+                            amount('other') +
+                            amount('estimateRepairCost'),
+                          repairCost: amount('estimateRepairCost'),
+                          days: Number(text('estimateDays')),
+                          workMinutes: Number(text('estimateMinutes')),
+                        },
+                      }
+                    : {}),
               }
             : {
                 ...base,
@@ -169,7 +190,7 @@ export function Bankroll() {
         <p>
           Exports contain your personal financial records. Store them privately.
           Imports replace this browser’s ledger only after full validation and
-          confirmation. Version 1 and 2 backups migrate to version 3; unknown
+          confirmation. Version 1–3 backups migrate to version 4; unknown
           versions are rejected.
         </p>
         <div className="backup-actions">
@@ -502,6 +523,60 @@ export function Bankroll() {
               rows={2}
             />
           </label>
+          {kind === 'purchase' && !editing && (
+            <fieldset className="estimate-fields">
+              <legend>Original estimate (optional, frozen when saved)</legend>
+              <label className="estimate-toggle">
+                <input
+                  type="checkbox"
+                  checked={recordEstimate}
+                  onChange={(event) => setRecordEstimate(event.target.checked)}
+                />
+                Record a manual original estimate
+              </label>
+              <p>
+                Manual estimate, not verified market evidence. Historical
+                records cannot acquire a new original estimate through editing.
+              </p>
+              {recordEstimate && (
+                <>
+                  <Amount name="estimateResale" label="Estimated resale" />
+                  <Amount
+                    name="estimateSellingCosts"
+                    label="Estimated selling costs"
+                    optional
+                  />
+                  <Amount
+                    name="estimateRepairCost"
+                    label="Estimated repair / material cost"
+                    optional
+                  />
+                  <label>
+                    Estimated holding days
+                    <input
+                      name="estimateDays"
+                      type="number"
+                      min="1"
+                      max="3650"
+                      step="1"
+                      defaultValue="7"
+                    />
+                  </label>
+                  <label>
+                    Estimated preparation minutes
+                    <input
+                      name="estimateMinutes"
+                      type="number"
+                      min="0"
+                      max="1440"
+                      step="1"
+                      defaultValue="0"
+                    />
+                  </label>
+                </>
+              )}
+            </fieldset>
+          )}
           <div className="form-actions">
             <Button type="submit">
               {editing ? 'Save changes' : `Confirm ${kind}`}
@@ -554,6 +629,7 @@ export function Bankroll() {
         )}
       </section>
       <Performance ledger={state.ledger} />
+      <Calibration ledger={state.ledger} />
       <section
         className="opportunities ledger-section"
         aria-labelledby="history-title"

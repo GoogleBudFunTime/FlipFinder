@@ -38,10 +38,34 @@ const purchaseV2Schema = z.strictObject({
   repairs: cents,
   other: cents,
 })
-const purchaseSchema = purchaseV2Schema.extend({
+const purchaseV3Schema = purchaseV2Schema.extend({
   category: z.enum(['camera', 'bicycle', 'other']).optional(),
   preparation: z.enum(['none', 'cleaning']).optional(),
   workMinutes: z.number().int().nonnegative().max(1440).optional(),
+})
+const estimateSchema = z
+  .strictObject({
+    recordedAt: z.iso.datetime(),
+    resale: cents,
+    sellingCosts: cents,
+    acquisitionCost: cents,
+    repairCost: cents,
+    days: z.number().int().positive().max(3650),
+    workMinutes: z.number().int().nonnegative().max(1440),
+  })
+  .refine(
+    (value) => value.repairCost <= value.acquisitionCost,
+    'Estimated repair cost must be included in acquisition cost.',
+  )
+  .refine(
+    (value) =>
+      Number.isSafeInteger(
+        value.resale - value.sellingCosts - value.acquisitionCost,
+      ),
+    'Estimated net profit exceeds safe integer cents.',
+  )
+const purchaseSchema = purchaseV3Schema.extend({
+  estimate: estimateSchema.optional(),
 })
 export const transactionSchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -103,13 +127,13 @@ const ledgerV2Schema = z.strictObject({
   ),
 })
 export const ledgerSchema = z.strictObject({
-  version: z.literal(3),
+  version: z.literal(4),
   transactions: z.array(transactionSchema),
 })
 export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
-export const emptyLedger: Ledger = { version: 3, transactions: [] }
+export const emptyLedger: Ledger = { version: 4, transactions: [] }
 // Keep the storage key stable so existing browser ledgers migrate on their next write.
 export const ledgerKey = 'flipfinder.ledger.v1'
 
@@ -237,12 +261,27 @@ export function ledgerTotals(ledger: Ledger) {
 export function parseLedger(value: unknown): Ledger {
   const legacy = legacyLedgerSchema.safeParse(value)
   const previous = ledgerV2Schema.safeParse(value)
+  const v3 = ledgerSchema
+    .extend({
+      version: z.literal(3),
+      transactions: z.array(
+        z.discriminatedUnion('kind', [
+          transactionSchema.options[0],
+          transactionSchema.options[1],
+          purchaseV3Schema,
+          transactionSchema.options[3],
+        ]),
+      ),
+    })
+    .safeParse(value)
   const ledger = ledgerSchema.parse(
     legacy.success
-      ? { ...legacy.data, version: 3 }
+      ? { ...legacy.data, version: 4 }
       : previous.success
-        ? { ...previous.data, version: 3 }
-        : value,
+        ? { ...previous.data, version: 4 }
+        : v3.success
+          ? { ...v3.data, version: 4 }
+          : value,
   )
   ledgerTotals(ledger)
   return ledger
@@ -282,10 +321,14 @@ export function editTransaction(
     previous.kind !== transaction.kind ||
     (previous.kind === 'sale' &&
       transaction.kind === 'sale' &&
-      previous.purchaseId !== transaction.purchaseId)
+      previous.purchaseId !== transaction.purchaseId) ||
+    (previous.kind === 'purchase' &&
+      transaction.kind === 'purchase' &&
+      JSON.stringify(previous.estimate) !==
+        JSON.stringify(transaction.estimate))
   )
     throw new Error(
-      'An edit must keep the original transaction type and linked purchase.',
+      'An edit must keep the original transaction type, linked purchase and original estimate.',
     )
   return parseLedger({
     ...ledger,

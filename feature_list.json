@@ -162,7 +162,7 @@
       "Test calibration on sparse data and outliers.",
       "Verify private outcomes never enter public datasets without an explicit approved sharing design."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-016",

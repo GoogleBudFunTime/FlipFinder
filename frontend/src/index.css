@@ -468,6 +468,34 @@ footer {
   padding: 0;
   margin: 24px 0 0;
 }
+.estimate-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.estimate-fields legend {
+  padding-inline: 8px;
+  font-weight: 600;
+}
+.estimate-fields .estimate-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.estimate-toggle input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+}
+.estimate-fields p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .achievement-list li {
   display: flex;
   align-items: flex-start;
