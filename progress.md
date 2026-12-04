@@ -308,3 +308,30 @@
 - Fetching run 47258696498 is installing Chromium on GitHub; continue hosted
   verification and FF-004 persistent-history proof next. FF-003 remains blocked
   for Facebook, and FF-016 is explicitly deferred beyond static hosting.
+
+## Session 15 — 2026-12-04 — hosted fetching and FF-004 recovery
+
+- Hosted Pages run 47258696498 succeeded and deployed five real NZ Trade Me
+  listings at 2026-12-04T03:33:41Z. The live public JSON reports Trade Me success
+  and Facebook blocked, with attempt times, counts and no false complete-scan
+  timestamp. The site is https://googlebudfuntime.github.io/FlipFinder/.
+- Added atomic verified history restoration, explicit manual recovery run ID,
+  corrupt/missing/expired-artifact failures and documented 90-day retention and
+  recovery. Restores validate SQLite integrity, public listing payloads and source
+  state; they never overwrite an existing database or turn a download failure into
+  an empty history. Public aggregate before/after counts make persistence visible.
+- Added a pre-upload public-asset gate rejecting databases, environment files,
+  credentials/cookies, local backups and unexpected public-data fields. Only dist
+  is deployed; SQLite remains in the separate Actions artifact.
+- GitHub's first browser installation took about ten minutes. Pinned the documented
+  Ubuntu 24.04 image and its preinstalled Google Chrome for subsequent collections,
+  removing the repeated dependency/browser download step.
+- Checks: 40 Python tests, 30 frontend tests, build, ESLint, Ruff, full formatting
+  and actual dist-publication gate. Recovery tests simulate expiration, missing and
+  corrupt files, successful selected-run recovery, wrong branch, first run and
+  overwrite protection; a restored database grows from one to two observations.
+  Public-history UI fixture checked both themes at 1440×900, 390×844 and 320×844,
+  no overflow; screenshots `/tmp/opencode/ff004-{width}-{theme}.png`.
+- FF-004 stays false until two hosted refreshes provide retained-observation proof.
+  Continue deployment verification. FF-003 is blocked by Facebook authentication;
+  FF-016 remains deferred rather than presenting local profiles as accounts.

@@ -106,6 +106,7 @@ def publish(
                 for item in observations
             ],
         )
+        history_count = connection.execute("SELECT count(*) FROM listing_history").fetchone()[0]
     publication = {
         "schema_version": 2,
         "currency": "NZD",
@@ -119,6 +120,10 @@ def publish(
         if source
         else "not_configured",
         "source_reports": reports,
+        "history_summary": {
+            "previous_observations": len(history),
+            "total_observations": history_count,
+        },
         "source_health": {
             market: next(r["status"] for r in reports if r["marketplace"] == market)
             if collection
@@ -149,3 +154,35 @@ def publish(
     temporary.write_text(json.dumps(publication, indent=2) + "\n")
     temporary.replace(output)
     return publication
+
+
+def verify_pages(directory: Path) -> None:
+    for path in directory.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Symlink in Pages assets; refusing deployment")
+        if path.is_dir():
+            continue
+        relative = path.relative_to(directory)
+        if not (
+            relative.as_posix() in ("index.html", "favicon.svg", "data/opportunities.json")
+            or relative.parts[0] == "assets"
+            and path.suffix in (".js", ".css", ".woff2", ".svg")
+        ):
+            raise ValueError(f"Unexpected Pages asset: {relative}; refusing deployment")
+    dataset = json.loads((directory / "data/opportunities.json").read_text())
+    if set(dataset) - {
+        "schema_version",
+        "currency",
+        "generated_at",
+        "last_scan_completed_at",
+        "source_status",
+        "source_reports",
+        "source_health",
+        "history_summary",
+        "listings",
+        "valuations",
+        "rankings",
+    }:
+        raise ValueError("Unexpected public data fields; refusing deployment")
+    for listing in dataset["listings"]:
+        Listing.model_validate({key: value for key, value in listing.items() if key != "aliases"})

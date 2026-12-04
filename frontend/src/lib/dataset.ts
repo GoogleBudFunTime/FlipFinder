@@ -139,6 +139,12 @@ export const datasetSchema = z.union([
         }),
       )
       .default([]),
+    history_summary: z
+      .object({
+        previous_observations: z.number().int().nonnegative(),
+        total_observations: z.number().int().nonnegative(),
+      })
+      .optional(),
     valuations: z.array(valuationSchema),
     rankings: z.array(rankingSchema).default([]),
     source_health: z
@@ -168,6 +174,7 @@ export const datasetSchema = z.union([
     rankings: [],
     source_health: undefined,
     source_reports: [],
+    history_summary: undefined,
   })),
 ])
 

@@ -39,6 +39,16 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
         </time>
       </p>
       <ul className="record-list">
+        {dataset.history_summary && (
+          <li>
+            <p>
+              Public history: {dataset.history_summary.total_observations}{' '}
+              observations retained;{' '}
+              {dataset.history_summary.previous_observations} existed before
+              this publication. SQLite stays in workflow artifacts.
+            </p>
+          </li>
+        )}
         {(['trademe', 'facebook'] as const).map((market) => {
           const report = dataset.source_reports.find(
             (x) => x.marketplace === market,

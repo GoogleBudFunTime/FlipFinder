@@ -3,7 +3,7 @@ import asyncio
 import os
 from pathlib import Path
 
-from flipfinder.pipeline import publish
+from flipfinder.pipeline import publish, verify_pages
 from flipfinder.sources.collector import collect
 
 
@@ -20,7 +20,14 @@ def main() -> None:
         action="store_true",
         help="Bounded public NZ marketplace fetch; stop on login, denial or challenge",
     )
+    mode.add_argument(
+        "--verify-pages", type=Path, help="Reject private or unexpected deployment files"
+    )
     args = parser.parse_args()
+    if args.verify_pages:
+        verify_pages(args.verify_pages)
+        print("Pages contains only public assets and validated marketplace observations.")
+        return
     result = publish(
         args.database,
         args.output,

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      history_run_id:
+        description: 'Recovery only: successful main Pages run containing an unexpired engine-history artifact'
+        required: false
+        type: string
   schedule:
     - cron: '17 17 * * *'
 
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -46,20 +51,20 @@ jobs:
       - name: Restore previous successful engine history
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          previous=$(gh run list --workflow pages.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$previous" ]; then
-            gh run download "$previous" --name engine-history --dir data
-            test -s data/history.sqlite
-          fi
-      - name: Install collection browser
-        run: uv run --package flipfinder-engine playwright install --with-deps chromium
+          HISTORY_RUN_ID: ${{ inputs.history_run_id }}
+        run: uv run --package flipfinder-engine python -m flipfinder.history --run-id "$HISTORY_RUN_ID"
+      - name: Verify runner browser
+        run: google-chrome --version
       - name: Fetch public NZ marketplace listings and publish source outcomes
+        env:
+          PLAYWRIGHT_CHROMIUM_PATH: /usr/bin/google-chrome
         run: uv run --package flipfinder-engine flipfinder --collect
       - name: Build for the repository Pages path
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: pnpm build
+      - name: Verify Pages assets exclude history and private records
+        run: uv run --package flipfinder-engine flipfinder --verify-pages frontend/dist
       - uses: actions/upload-artifact@v6
         with:
           name: engine-history
