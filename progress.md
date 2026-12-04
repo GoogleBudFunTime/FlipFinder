@@ -335,3 +335,17 @@
 - FF-004 stays false until two hosted refreshes provide retained-observation proof.
   Continue deployment verification. FF-003 is blocked by Facebook authentication;
   FF-016 remains deferred rather than presenting local profiles as accounts.
+
+### Hosted verification follow-up
+
+- Confirmed the deployed site's five original listing links, source success/block
+  reports, reload, desktop/mobile/320px reflow and both themes. Live screenshots:
+  `/tmp/opencode/hosted-fetch-{width}-{theme}.png` and source-section captures
+  `/tmp/opencode/hosted-source-details-{390-dark,1440-light}.png`.
+- An obsolete push run remained in browser installation for over ten minutes and
+  held the corrected workflow pending. New pushes now supersede obsolete Pages
+  publications; incoming daily/manual runs queue. History still restores only
+  from completed successful main runs, and the deployed site stays available.
+- Added a malformed-artifact test ensuring validation errors fail closed without
+  exposing raw payloads in workflow exception output; all seven recovery tests
+  pass, alongside Ruff. Await the optimized hosted run before FF-004 completion.

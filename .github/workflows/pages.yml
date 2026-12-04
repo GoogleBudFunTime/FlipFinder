@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # A newer main push supersedes an obsolete publication; manual/daily runs queue.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:

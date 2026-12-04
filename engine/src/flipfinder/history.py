@@ -86,10 +86,10 @@ def restore_history(directory: Path, run_id: str | None = None) -> int:
                                 raise ValueError("Invalid complete-scan history")
                         elif SourceReport.model_validate_json(payload).marketplace != market:
                             raise ValueError("Mismatched source history")
-        except sqlite3.DatabaseError as error:
+        except (sqlite3.DatabaseError, ValueError, TypeError, KeyError):
             raise RuntimeError(
                 "History is corrupt or incompatible; refusing a new database."
-            ) from error
+            ) from None
         directory.mkdir(parents=True, exist_ok=True)
         candidate.replace(destination)
     print(f"Restored {len(rows)} public observations from successful run {run_id}.")

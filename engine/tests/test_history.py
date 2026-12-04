@@ -110,3 +110,16 @@ def test_pages_gate_excludes_database_private_backups_and_credentials(tmp_path):
     (directory / "data/opportunities.json").write_text(json.dumps(dataset))
     with pytest.raises(ValueError, match="public data fields"):
         verify_pages(directory)
+
+
+def test_invalid_artifact_payload_fails_without_exposing_its_contents(tmp_path, remote):
+    with sqlite3.connect(tmp_path / "snapshot.sqlite") as connection:
+        connection.execute(
+            "UPDATE listing_history SET payload=?",
+            (json.dumps({"cookies": "private-artifact-marker"}),),
+        )
+    with pytest.raises(RuntimeError, match="corrupt or incompatible") as failure:
+        restore_history(tmp_path / "data")
+    assert failure.value.__suppress_context__
+    assert "private-artifact-marker" not in str(failure.value)
+    assert not (tmp_path / "data/history.sqlite").exists()
