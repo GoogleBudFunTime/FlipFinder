@@ -1,0 +1,71 @@
+name: Fetch data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/**'
+      - 'uv.lock'
+      - 'pyproject.toml'
+      - '.python-version'
+      - '.github/workflows/fetch.yml'
+  workflow_dispatch:
+    inputs:
+      history_run_id:
+        description: 'Recovery only: successful main fetch or legacy collection run with engine-history'
+        required: false
+        type: string
+  schedule:
+    - cron: '17 17 * * *'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fetch-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    name: Fetch marketplace data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked --all-packages --group dev
+      - name: Verify engine
+        run: |
+          uv run --package flipfinder-engine ruff check .
+          uv run --package flipfinder-engine ruff format --check .
+          uv run --package flipfinder-engine pytest
+      - name: Restore collection history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HISTORY_RUN_ID: ${{ inputs.history_run_id }}
+        run: uv run --package flipfinder-engine python -m flipfinder.history --run-id "$HISTORY_RUN_ID"
+      - name: Verify runner browser
+        run: google-chrome --version
+      - name: Fetch public listings and report per-source outcomes
+        env:
+          PLAYWRIGHT_CHROMIUM_PATH: /usr/bin/google-chrome
+        run: uv run --package flipfinder-engine flipfinder --collect --output data/public/data/opportunities.json
+      - name: Validate public dataset artifact
+        run: uv run --package flipfinder-engine flipfinder --verify-pages data/public
+      - uses: actions/upload-artifact@v6
+        with:
+          name: engine-history
+          path: data/history.sqlite
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v6
+        with:
+          name: discovery-data
+          path: data/public/data/opportunities.json
+          if-no-files-found: error
+          retention-days: 90

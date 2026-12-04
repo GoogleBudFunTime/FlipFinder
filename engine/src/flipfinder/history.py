@@ -17,9 +17,29 @@ def github(*arguments: str):
         return subprocess.run(["gh", *arguments], check=True, capture_output=True, text=True).stdout
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
-            "History lookup/download failed. Restore an unexpired engine-history artifact; "
-            "refusing to reset history."
+            "Workflow artifact lookup/download failed. Restore an unexpired artifact; "
+            "refusing to reset history or publish fallback data."
         ) from error
+
+
+def latest_fetch_run() -> str | None:
+    runs = json.loads(
+        github(
+            "run",
+            "list",
+            "--workflow",
+            "fetch.yml",
+            "--branch",
+            "main",
+            "--status",
+            "success",
+            "--limit",
+            "1",
+            "--json",
+            "databaseId",
+        )
+    )
+    return str(runs[0]["databaseId"]) if runs else None
 
 
 def restore_history(directory: Path, run_id: str | None = None) -> int:
@@ -29,6 +49,9 @@ def restore_history(directory: Path, run_id: str | None = None) -> int:
     if run_id and not re.fullmatch(r"[1-9][0-9]*", run_id):
         raise ValueError("Recovery run ID must be a positive integer")
     if not run_id:
+        run_id = latest_fetch_run()
+    if not run_id:
+        # The first separate fetch inherits the old combined workflow's database.
         runs = json.loads(
             github(
                 "run",
@@ -40,22 +63,25 @@ def restore_history(directory: Path, run_id: str | None = None) -> int:
                 "--status",
                 "success",
                 "--limit",
-                "1",
+                "100",
                 "--json",
-                "databaseId",
+                "databaseId,workflowName",
             )
         )
-        if not runs:
-            print("First Pages publication: no previous successful history exists.")
+        legacy = [run for run in runs if run["workflowName"] == "Daily discovery and Pages"]
+        if not legacy and len(runs) == 100:
+            raise RuntimeError("Legacy history lookup is incomplete; supply a recovery run ID.")
+        if not legacy:
+            print("First collection: no previous successful history exists.")
             return 0
-        run_id = str(runs[0]["databaseId"])
+        run_id = str(legacy[0]["databaseId"])
     run = json.loads(github("run", "view", run_id, "--json", "workflowName,headBranch,conclusion"))
-    if run != {
-        "workflowName": "Daily discovery and Pages",
-        "headBranch": "main",
-        "conclusion": "success",
-    }:
-        raise ValueError("Recovery requires a successful main Pages workflow run")
+    if (
+        run.get("workflowName") not in ("Fetch data", "Daily discovery and Pages")
+        or run.get("headBranch") != "main"
+        or run.get("conclusion") != "success"
+    ):
+        raise ValueError("Recovery requires a successful main fetch or legacy collection run")
     with TemporaryDirectory(dir=directory.parent) as temporary:
         github("run", "download", run_id, "--name", "engine-history", "--dir", temporary)
         candidate = Path(temporary) / "history.sqlite"

@@ -1,16 +1,25 @@
-name: Daily discovery and Pages
+name: Publish site
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.node-version'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
     inputs:
-      history_run_id:
-        description: 'Recovery only: successful main Pages run containing an unexpired engine-history artifact'
+      fetch_run_id:
+        description: 'Optional successful main Fetch data run; defaults to the latest successful fetch'
         required: false
         type: string
-  schedule:
-    - cron: '17 17 * * *'
+  workflow_run:
+    workflows: [Fetch data]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,11 +29,16 @@ permissions:
 
 concurrency:
   group: pages
-  # A newer main push supersedes an obsolete publication; manual/daily runs queue.
+  # Fetching has independent concurrency and cannot be cancelled by site builds.
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:
+    name: Build public site
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -46,32 +60,17 @@ jobs:
           pnpm format:check
           pnpm lint
           pnpm test
-          uv run --package flipfinder-engine ruff check .
-          uv run --package flipfinder-engine ruff format --check .
-          uv run --package flipfinder-engine pytest
-      - name: Restore previous successful engine history
+      - name: Download validated public dataset from Fetch data
         env:
           GH_TOKEN: ${{ github.token }}
-          HISTORY_RUN_ID: ${{ inputs.history_run_id }}
-        run: uv run --package flipfinder-engine python -m flipfinder.history --run-id "$HISTORY_RUN_ID"
-      - name: Verify runner browser
-        run: google-chrome --version
-      - name: Fetch public NZ marketplace listings and publish source outcomes
-        env:
-          PLAYWRIGHT_CHROMIUM_PATH: /usr/bin/google-chrome
-        run: uv run --package flipfinder-engine flipfinder --collect
+          FETCH_RUN_ID: ${{ github.event.workflow_run.id || inputs.fetch_run_id }}
+        run: uv run --package flipfinder-engine python -m flipfinder.publication --run-id "$FETCH_RUN_ID"
       - name: Build for the repository Pages path
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: pnpm build
       - name: Verify Pages assets exclude history and private records
         run: uv run --package flipfinder-engine flipfinder --verify-pages frontend/dist
-      - uses: actions/upload-artifact@v6
-        with:
-          name: engine-history
-          path: data/history.sqlite
-          if-no-files-found: error
-          retention-days: 90
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

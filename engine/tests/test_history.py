@@ -27,17 +27,30 @@ def remote(monkeypatch, tmp_path):
     )
     snapshot = tmp_path / "snapshot.sqlite"
     publish(snapshot, tmp_path / "out.json", source)
-    state = {"fault": None, "branch": "main", "runs": [{"databaseId": 12}], "calls": []}
+    state = {
+        "fault": None,
+        "branch": "main",
+        "runs": [{"databaseId": 12, "workflowName": "Daily discovery and Pages"}],
+        "fetch_runs": [],
+        "workflow": "Daily discovery and Pages",
+        "calls": [],
+    }
 
     def run(arguments, **kwargs):
         state["calls"].append(arguments)
         if arguments[1:3] == ["run", "list"]:
-            return SimpleNamespace(stdout=json.dumps(state["runs"]))
+            return SimpleNamespace(
+                stdout=json.dumps(
+                    state["fetch_runs"]
+                    if arguments[arguments.index("--workflow") + 1] == "fetch.yml"
+                    else state["runs"]
+                )
+            )
         if arguments[1:3] == ["run", "view"]:
             return SimpleNamespace(
                 stdout=json.dumps(
                     dict(
-                        workflowName="Daily discovery and Pages",
+                        workflowName=state["workflow"],
                         headBranch=state["branch"],
                         conclusion="success",
                     )
@@ -64,6 +77,17 @@ def test_restore_and_second_refresh_retain_observations(tmp_path, remote):
     assert result["history_summary"] == dict(previous_observations=1, total_observations=2)
     with sqlite3.connect(directory / "history.sqlite") as connection:
         assert connection.execute("SELECT count(*) FROM listing_history").fetchone()[0] == 2
+
+
+def test_new_fetch_history_takes_priority_over_legacy_pages(tmp_path, remote):
+    state, _ = remote
+    state["fetch_runs"] = [{"databaseId": 21}]
+    state["workflow"] = "Fetch data"
+    assert restore_history(tmp_path / "data") == 1
+    assert not any("pages.yml" in call for call in state["calls"])
+    state["workflow"] = "Publish site"
+    with pytest.raises(ValueError, match="successful main fetch"):
+        restore_history(tmp_path / "other", "22")
 
 
 @pytest.mark.parametrize("fault", ["expired", "missing", "corrupt"])

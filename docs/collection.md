@@ -1,7 +1,9 @@
 # Daily public NZ collection
 
-GitHub Actions installs Chromium and runs `flipfinder --collect` on main pushes,
-manual workflow dispatch and the daily 17:17 UTC schedule. The site links to fetch
+The **Fetch data** GitHub Actions workflow uses runner Chrome and runs
+`flipfinder --collect` on engine changes, manual dispatch and the daily 17:17 UTC
+schedule. The separate **Publish site** workflow builds from its validated public
+dataset artifact without scraping. The site links to both workflows
 runs and shows per-source attempt/success times, counts, outcome messages and raw
 listing evidence separately from cash-safe recommendations.
 

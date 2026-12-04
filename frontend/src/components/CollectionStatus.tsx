@@ -22,11 +22,18 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
       </p>
       <div className="form-actions">
         <a
-          href="https://github.com/GoogleBudFunTime/FlipFinder/actions/workflows/pages.yml"
+          href="https://github.com/GoogleBudFunTime/FlipFinder/actions/workflows/fetch.yml"
           target="_blank"
           rel="noopener noreferrer"
         >
           View fetch runs ↗
+        </a>
+        <a
+          href="https://github.com/GoogleBudFunTime/FlipFinder/actions/workflows/pages.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View site publish runs ↗
         </a>
         <Button onClick={() => window.location.reload()}>
           Reload published data

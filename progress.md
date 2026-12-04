@@ -387,3 +387,25 @@
   blocked by Facebook's login/access requirement; FF-016 is the documented deferred
   private-backend feature. All completed work is on main; continue final pushed
   workflow verification without changing either blocked feature to true.
+
+## Session 18 — 2026-12-04 — independent fetching and site publication
+
+- Fresh standard Playwright navigation to the documented Facebook Auckland seed
+  still redirects to `/login/`. Stopped without bypass/retries. FF-003 stays false;
+  authenticated permitted live pages are needed to verify a real Facebook adapter.
+- Split Actions into **Fetch data** (engine checks, history restore, collection,
+  public dataset/history artifacts) and **Publish site** (verified dataset download,
+  frontend checks, build/privacy gate, deployment). Successful main fetches trigger
+  publication; UI-only publishing does not scrape or own SQLite history. Both run
+  links are visible on the site, with existing per-source reports.
+- Migration explicitly restores the old combined workflow's history only before
+  the first successful separate fetch. Once fetch history exists, an unavailable
+  artifact fails closed. Recovery accepts successful main fetch/legacy collection
+  runs; site runs cannot be mistaken for history. Downloaded datasets are isolated,
+  validated and atomically copied; missing/untrusted/corrupt artifacts preserve
+  existing data.
+- Checks: actionlint 1.7.12 validates both workflows; 16 focused artifact/history
+  tests, Ruff, frontend build and ESLint pass. Browser checked both run-link URLs
+  and wrapping in both themes at 1440×900, 390×844 and 320×844 without overflow;
+  screenshots `/tmp/opencode/split-workflows-{width}-{theme}.png`, inspected mobile
+  dark. Hosted migration/publication will be verified after pushing this change.
