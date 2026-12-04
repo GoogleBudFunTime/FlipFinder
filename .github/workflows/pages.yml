@@ -52,10 +52,10 @@ jobs:
             gh run download "$previous" --name engine-history --dir data
             test -s data/history.sqlite
           fi
-      - name: Publish discovery dataset
-        # Scaffold only: adapters are not connected, so status stays not_configured.
-        # Install Chromium and call verified adapters here when FF-003 is implemented.
-        run: uv run --package flipfinder-engine flipfinder
+      - name: Install collection browser
+        run: uv run --package flipfinder-engine playwright install --with-deps chromium
+      - name: Fetch public NZ marketplace listings and publish source outcomes
+        run: uv run --package flipfinder-engine flipfinder --collect
       - name: Build for the repository Pages path
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/

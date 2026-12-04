@@ -6,21 +6,38 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from flipfinder.deduplication import group_listings
-from flipfinder.models import Listing
+from flipfinder.models import CollectionResult, Listing
 from flipfinder.ranking import rank_listing
 from flipfinder.valuation import value_listing
 
 
-def publish(database: Path, output: Path, source: Path | None = None) -> dict:
+def publish(
+    database: Path,
+    output: Path,
+    source: Path | None = None,
+    *,
+    collection: CollectionResult | None = None,
+) -> dict:
     # Validate the entire import before touching persistent history.
-    listings = TypeAdapter(list[Listing]).validate_json(source.read_text()) if source else []
-    observations = listings
-    groups = [
-        (item, urls)
-        for item, urls in group_listings(observations)
-        if item.evidence_kind == "verified_sale" or item.availability != "unavailable"
-    ]
-    listings = [item for item, _ in groups]
+    if source and collection:
+        raise ValueError("Choose collection or import, not both")
+    if collection and (
+        {report.marketplace for report in collection.reports} != {"facebook", "trademe"}
+        or len(collection.reports) != 2
+        or any(
+            report.count
+            != sum(item.marketplace == report.marketplace for item in collection.listings)
+            for report in collection.reports
+        )
+    ):
+        raise ValueError("Both source outcomes and exact collected counts must be reported")
+    observations = (
+        collection.listings
+        if collection
+        else TypeAdapter(list[Listing]).validate_json(source.read_text())
+        if source
+        else []
+    )
     generated_at = datetime.now(UTC).isoformat()
     database.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(database) as connection:
@@ -33,6 +50,50 @@ def publish(database: Path, output: Path, source: Path | None = None) -> dict:
             Listing.model_validate_json(row[0])
             for row in connection.execute("SELECT payload FROM listing_history")
         ]
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS collection_state "
+            "(marketplace TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+        )
+        previous = {
+            market: json.loads(payload)
+            for market, payload in connection.execute(
+                "SELECT marketplace,payload FROM collection_state"
+            )
+        }
+        reports = []
+        retained = []
+        last_completed = None
+        if collection:
+            last_completed = previous.get("__scan__", {}).get("last_scan_completed_at")
+            for report in collection.reports:
+                if report.status != "success":
+                    report = report.model_copy(
+                        update={
+                            "last_success_at": previous.get(report.marketplace, {}).get(
+                                "last_success_at"
+                            )
+                        }
+                    )
+                    retained.extend(
+                        item for item in history if item.marketplace == report.marketplace
+                    )
+                reports.append(report.model_dump(mode="json"))
+            connection.executemany(
+                "INSERT OR REPLACE INTO collection_state VALUES (?,?)",
+                [(r["marketplace"], json.dumps(r)) for r in reports],
+            )
+            if all(r["status"] == "success" for r in reports):
+                last_completed = generated_at
+                connection.execute(
+                    "INSERT OR REPLACE INTO collection_state VALUES (?,?)",
+                    ("__scan__", json.dumps({"last_scan_completed_at": last_completed})),
+                )
+        groups = [
+            (item, urls)
+            for item, urls in group_listings(retained + observations)
+            if item.evidence_kind == "verified_sale" or item.availability != "unavailable"
+        ]
+        listings = [item for item, _ in groups]
         valuations = [
             value_listing(item, history + observations, datetime.now(UTC).date())
             for item in listings
@@ -49,10 +110,19 @@ def publish(database: Path, output: Path, source: Path | None = None) -> dict:
         "schema_version": 2,
         "currency": "NZD",
         "generated_at": generated_at,
-        "last_scan_completed_at": None,
-        "source_status": "imported" if source else "not_configured",
+        "last_scan_completed_at": last_completed,
+        "source_status": (
+            "collected" if all(r["status"] == "success" for r in reports) else "partial"
+        )
+        if collection
+        else "imported"
+        if source
+        else "not_configured",
+        "source_reports": reports,
         "source_health": {
-            market: "imported"
+            market: next(r["status"] for r in reports if r["marketplace"] == market)
+            if collection
+            else "imported"
             if any(x.marketplace == market for x in observations)
             else "not_imported"
             for market in ["facebook", "trademe"]

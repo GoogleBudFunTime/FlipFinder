@@ -24,6 +24,26 @@ describe('public discovery contract', () => {
   it('accepts an honest unconfigured empty dataset', () => {
     expect(datasetSchema.parse(empty).last_scan_completed_at).toBeNull()
   })
+  it('reads partial fetch outcomes without inventing a full scan', () => {
+    const result = datasetSchema.parse({
+      ...empty,
+      schema_version: 2,
+      source_status: 'partial',
+      valuations: [],
+      source_reports: [
+        {
+          marketplace: 'facebook',
+          status: 'blocked',
+          attempted_at: empty.generated_at,
+          last_success_at: null,
+          count: 0,
+          message: 'Login required',
+        },
+      ],
+    })
+    expect(result.source_reports[0].status).toBe('blocked')
+    expect(result.last_scan_completed_at).toBeNull()
+  })
   it('reads v2 evidence separately and rejects invalid estimates', () => {
     const valuation = {
       listing_id: '1',

@@ -17,6 +17,7 @@ import {
 } from '@/lib/ledger'
 import { confirmPurchase, dismiss } from '@/lib/discovery'
 import { OpportunityList } from './OpportunityList'
+import { CollectionStatus } from './CollectionStatus'
 import type { Dataset } from '@/lib/dataset'
 
 export function Discovery({ dataset }: { dataset: Dataset }) {
@@ -90,6 +91,7 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
   }
   return (
     <>
+      <CollectionStatus dataset={dataset} />
       <section
         className="opportunities ledger-section ledger"
         aria-labelledby="allocation-title"
@@ -98,9 +100,9 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
         <p role="status">
           Source coverage: Facebook{' '}
           {dataset.source_health?.facebook ?? 'unknown'}; Trade Me{' '}
-          {dataset.source_health?.trademe ?? 'unknown'}. Imports are partial
-          evidence, not live scans. Unavailable, unknown-availability and stale
-          listings are excluded; nothing is inferred from a missing source.
+          {dataset.source_health?.trademe ?? 'unknown'}. Unavailable,
+          unknown-availability and stale listings are excluded; nothing is
+          inferred from a missing source.
         </p>
         <p>
           Cash {money(result.totals.cash)} · inventory at cost{' '}

@@ -11,6 +11,24 @@ const legacyDatasetSchema = z.object({
       id: z.string().min(1),
       marketplace: z.enum(['facebook', 'trademe']),
       title: z.string().min(1),
+      description: z.string().max(5000).nullable().optional(),
+      source_condition: z.string().nullable().optional(),
+      delivery_note: z.string().nullable().optional(),
+      images: z
+        .array(
+          z.url().refine((value) => {
+            const url = new URL(value)
+            return (
+              url.protocol === 'https:' &&
+              !url.username &&
+              !url.password &&
+              (url.hostname === 'trademe.tmcdn.co.nz' ||
+                url.hostname.endsWith('.fbcdn.net'))
+            )
+          }),
+        )
+        .max(12)
+        .default([]),
       url: z.url().refine((value) => {
         const url = new URL(value)
         return (
@@ -103,12 +121,44 @@ export const rankingSchema = z.object({
 export const datasetSchema = z.union([
   legacyDatasetSchema.extend({
     schema_version: z.literal(2),
+    source_status: z.enum([
+      'not_configured',
+      'imported',
+      'collected',
+      'partial',
+    ]),
+    source_reports: z
+      .array(
+        z.object({
+          marketplace: z.enum(['facebook', 'trademe']),
+          status: z.enum(['success', 'partial', 'blocked', 'error']),
+          attempted_at: z.iso.datetime({ offset: true }),
+          last_success_at: z.iso.datetime({ offset: true }).nullable(),
+          count: z.number().int().nonnegative(),
+          message: z.string(),
+        }),
+      )
+      .default([]),
     valuations: z.array(valuationSchema),
     rankings: z.array(rankingSchema).default([]),
     source_health: z
       .object({
-        facebook: z.enum(['imported', 'not_imported']),
-        trademe: z.enum(['imported', 'not_imported']),
+        facebook: z.enum([
+          'imported',
+          'not_imported',
+          'success',
+          'partial',
+          'blocked',
+          'error',
+        ]),
+        trademe: z.enum([
+          'imported',
+          'not_imported',
+          'success',
+          'partial',
+          'blocked',
+          'error',
+        ]),
       })
       .optional(),
   }),
@@ -117,6 +167,7 @@ export const datasetSchema = z.union([
     valuations: [],
     rankings: [],
     source_health: undefined,
+    source_reports: [],
   })),
 ])
 

@@ -146,7 +146,11 @@ export default function App() {
                         ? 'Loading…'
                         : dataset.source_status === 'imported'
                           ? 'Imported evidence'
-                          : 'Awaiting first scan'}
+                          : dataset.source_status === 'partial'
+                            ? 'Partial fetch — check sources'
+                            : dataset.source_status === 'collected'
+                              ? 'Fetched public sample'
+                              : 'Awaiting first scan'}
                   </strong>
                   <p>
                     Last completed scan:{' '}

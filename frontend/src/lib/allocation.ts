@@ -46,6 +46,9 @@ export function allocation(
       )
       if (
         !item ||
+        ['blocked', 'error', 'partial'].includes(
+          dataset.source_health?.[rank.marketplace] ?? '',
+        ) ||
         !valuation ||
         item.availability !== 'active' ||
         !isFreshEvidence(item.observed_on, 7) ||

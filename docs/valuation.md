@@ -1,7 +1,8 @@
 # Public valuation contract v2
 
-The engine still consumes authorised JSON imports, not a working live collector.
-Publication time never becomes a successful live-scan timestamp.
+The engine consumes authorised JSON imports and bounded public collection.
+Imports never advance a successful live-scan timestamp; live source outcomes are
+described in `collection.md`.
 The reader accepts v1 with an empty valuation list; new publications use v2.
 
 Listing observations optionally record `model`, exact `specifications`,

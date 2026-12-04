@@ -635,6 +635,29 @@ footer {
   margin: 0;
   padding: 0;
 }
+
+.collection-status summary,
+.collection-status a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-block: 8px;
+  cursor: pointer;
+}
+.collection-status summary::before {
+  content: '＋';
+  margin-right: 8px;
+}
+.collection-status details[open] summary::before {
+  content: '−';
+}
+.collection-status a {
+  text-decoration: underline;
+}
+.collection-status h4 {
+  font-size: 16px;
+  margin: 12px 0 8px;
+}
 .record-list li {
   display: flex;
   flex-wrap: wrap;

@@ -17,6 +17,10 @@ class Listing(BaseModel):
     location: str | None = None
     cross_post_id: str | None = Field(default=None, min_length=1)
     availability: Literal["active", "unavailable", "unknown"] = "unknown"
+    description: str | None = Field(default=None, max_length=5000)
+    source_condition: str | None = None
+    delivery_note: str | None = None
+    images: list[str] = Field(default_factory=list, max_length=12)
     model: str | None = None
     specifications: dict[str, str] = Field(default_factory=dict)
     condition: Literal["new", "good", "fair", "poor"] | None = None
@@ -50,3 +54,36 @@ class Listing(BaseModel):
         if "facebook.com" in url.hostname and not url.path.startswith("/marketplace/item/"):
             raise ValueError("Expected a Facebook Marketplace item URL")
         return value
+
+    @field_validator("images")
+    @classmethod
+    def public_images(cls, values: list[str]) -> list[str]:
+        for value in values:
+            url = urlparse(value)
+            if (
+                url.scheme != "https"
+                or url.username
+                or url.password
+                or not (
+                    url.hostname == "trademe.tmcdn.co.nz"
+                    or (url.hostname or "").endswith(".fbcdn.net")
+                )
+            ):
+                raise ValueError("Expected a public marketplace image URL")
+        return values
+
+
+class SourceReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    marketplace: Literal["facebook", "trademe"]
+    status: Literal["success", "partial", "blocked", "error"]
+    attempted_at: str
+    last_success_at: str | None = None
+    count: int = Field(ge=0)
+    message: str
+
+
+class CollectionResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    listings: list[Listing]
+    reports: list[SourceReport]

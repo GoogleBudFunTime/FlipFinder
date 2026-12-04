@@ -7,11 +7,12 @@ inventory. All financial displays use NZD (`$NZ`).
 
 ## Status
 
-This is the initial scaffold, not a working flipping recommendation service.
-The responsive three-section shell, theme toggle, validated publication pipeline,
-SQLite observation history and CI/deployment configuration are in place. Live
-scraping, valuation, financial tracking and achievements are tracked as unfinished
-in `feature_list.json`. No fabricated listings or successful scan timestamps appear.
+The dashboard includes conservative valuation/ranking, cash-safe filters, a private
+local financial ledger with backups, analytics and achievements. Daily Actions now
+attempt bounded public NZ camera collection and publish real source outcomes and
+listings. Facebook currently requires login and is reported as blocked; Trade Me
+has been live-verified locally. Missing evidence never becomes invented profit.
+See `feature_list.json` and `progress.md` for acceptance status and remaining limits.
 
 ## Stack
 
@@ -20,7 +21,7 @@ in `feature_list.json`. No fabricated listings or successful scan timestamps app
 - **Engine:** Python 3.12+, Playwright, Pandas, RapidFuzz and Pydantic. The requested
   Playwright Stealth dependency is installed; evasion techniques are not enabled.
 - **Storage:** SQLite for public marketplace history; versioned JSON for the site.
-  Planned personal financial storage is browser-local with export/import backup.
+  Personal financial storage is browser-local with export/import backup.
 - **Tooling:** Node 24+, pnpm 12, uv, ESLint, Prettier, Ruff, Vitest and pytest.
 - **Deployment:** daily GitHub Actions pipeline and GitHub Pages. No backend server.
 
@@ -51,10 +52,11 @@ For authorised observations, supply `--input data/imports/listings.json`, a JSON
 array conforming to `engine/src/flipfinder/models.py`. Imports are never labelled
 as live scans, and unknown delivery costs remain unknown.
 
-Before developing live adapters, install the browser:
+To fetch the configured public pages locally, install the browser and collect:
 
 ```sh
 uv run --package flipfinder-engine playwright install chromium
+uv run --package flipfinder-engine flipfinder --collect
 ```
 
 ## Layout
@@ -76,8 +78,9 @@ started manually. It restores the last successful run's SQLite artifact, generat
 JSON, builds with `/<repository-name>/`, retains history for 90 days and deploys
 only `frontend/dist`. Download history artifacts for independent backups.
 
-The scheduled scaffold publishes source status, **not live marketplace results**.
-Connecting and verifying authorised marketplace adapters is the next feature.
+The scheduled workflow calls `flipfinder --collect` and displays source attempt
+times, successful-source times, counts, blocks/errors and fetched listings on the
+site. Collection scope, rate limits and field limitations are in `docs/collection.md`.
 The owner confirmed permission for both marketplaces during setup; adapters must
 respect that permission's scope and stop on login challenges, denials and blocks.
 If access stops being available, use approved API access or authorised exports.
@@ -89,7 +92,8 @@ private accounts are deferred until the architecture can support them.
 
 ## Contributing
 
-Read `AGENTS.md` and `progress.md` first. Work on one feature per short branch,
+Read `AGENTS.md` and `progress.md` first. Work on one feature at a time on main,
+using a short branch for discovery work when needed,
 use Conventional Commits, and mark a feature as passing only after its acceptance
 steps are verified. See `docs/spec.md` for accounting and ranking invariants.
 

@@ -261,3 +261,28 @@
   and mobile dark inspected.
 - Owner prioritised working collection Actions and site-visible fetching status;
   next complete that integration and exercise permitted public sources.
+
+## Session 13 — 2026-12-04 — Real collection Actions and visible listings
+
+- Main now runs bounded Playwright collection in the scheduled/manual/push Pages
+  workflow, with Chromium installation, public warning annotations and a step
+  summary. One search and up to six fixed-price camera details per source, two-second
+  navigation spacing; no login, retry, bypass, stealth or authentication export.
+- Local real collection verified six explicit NZD/New Zealand Trade Me listings,
+  descriptions, source conditions and public image references. Facebook redirected
+  to login: collection stopped immediately and published a blocked outcome. Exact
+  models, delivery quotes, selling costs and sale-time evidence remain unknown
+  where absent; the actual listings are visible without invented recommendations.
+- Added per-source attempt/success times, counts, status, run link, reload control
+  and fetched-listing evidence disclosures to the dashboard. Failed sources retain
+  dated prior history, are excluded from recommendations and cannot advance the
+  last fully completed scan. Imports still never assert a completed live scan.
+- Checks: 34 Python tests including both-source parser fixtures, access stops,
+  failed-source preservation and complete/partial scan timestamps; 27 frontend
+  tests, production build, ESLint, Ruff and formatting. Browser verified six real
+  links, keyboard disclosure and reload; both themes at 1440×900, 390×844 and
+  320×844 without overflow. Screenshots `/tmp/opencode/fetch-{width}-{theme}.png`;
+  inspected desktop light/mobile dark. No local financial records were published.
+- FF-003 remains false: Facebook live listing collection is blocked, not a passed
+  empty scan. Public GitHub REST establishes existing main Pages runs succeeded;
+  verify the new collection run/deployed site after this push, then FF-013.
