@@ -639,7 +639,7 @@
 - FF-020 passes. Next FF-022 evidence-based category qualification; live valuation
   coverage remains limited by public identity/condition/evidence availability.
 
-## Session 28 — 2026-12-04 — FF-022 evidence-qualified practical categories
+## Session 29 — 2026-12-04 — FF-022 evidence-qualified practical categories
 
 - Replaced the valuation category allowlist with exact-model/specification/condition
   evidence qualification. New practical categories can qualify; subjective/art/decor,
@@ -669,3 +669,13 @@
 - Next FF-023. Hosted inspection/manual dispatch is blocked by unauthenticated
   GitHub CLI (`gh auth login` required); SSH pushes work. Consecutive hosted daily
   verification and actual deployed usable valuations remain unproven, not passing.
+
+## Session 28 — 2026-12-04 — flip magnifier logo
+
+- Replaced the header's Lucide `ArrowUpRight` with a new `FlipLogo` component
+  (magnifying glass with two opposing flip arrows in the lens, `currentColor`) and
+  redrew `frontend/public/favicon.svg` as the same glyph in white on the `#087c5b`
+  tile. Branding only; no feature entries or data contracts changed.
+- Verification: typecheck, ESLint, Prettier, build and all **33** frontend tests
+  passed. The favicon was rendered at 256px and 32px and the glyph stays legible.
+  Browser screenshots at 1440×900, 390×844 and 320px were not taken in this session.
