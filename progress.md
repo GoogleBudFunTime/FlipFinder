@@ -164,3 +164,21 @@
   desktop/mobile panels. FF-015 passes.
 - Next: review outstanding marketplace/history dependencies and FF-016's
   explicitly deferred authentication/private-write design.
+
+## Session 8 — 2026-12-04 — FF-006 conservative valuation
+
+- Extended authorised observations with explicit model/specs/condition, practical
+  category, known functionality/repair status, dated asking or verified-sale
+  evidence. History plus current imports feed exact-match conservative medians.
+- Excluded speculative/subjective and unknown-functionality goods. Added 30-day
+  freshness, deduplicated evidence IDs, outlier filtering, minimum counts and
+  distinct sale/asking discounts/confidence; sparse data yields no estimate.
+- Public contract advances to v2 with valuations; reader retains v1 support.
+  Defaults and import authority are documented in `docs/valuation.md`. Actual
+  public output remains empty/not_configured with no completed live scan.
+- Validation: 21 focused Python tests, 20 frontend tests, Ruff, build and lint
+  passed. Fixtures cover identity/spec/condition mismatch, stale/future evidence,
+  extreme outliers, sparse/duplicate evidence, missing sale proof and excluded
+  categories/repairs. Engine-generated v2 JSON is accepted by the frontend reader.
+  FF-006 passes; fixture evidence does not establish live adapter compatibility.
+- Next: FF-007 full-cost conservative ranking, retaining unknown costs as unknown.

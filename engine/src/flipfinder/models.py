@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 from urllib.parse import urlparse
 
@@ -14,6 +15,17 @@ class Listing(BaseModel):
     price_cents: int = Field(ge=0, le=9_007_199_254_740_991, strict=True)
     delivery_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
     location: str | None = None
+    model: str | None = None
+    specifications: dict[str, str] = Field(default_factory=dict)
+    condition: Literal["new", "good", "fair", "poor"] | None = None
+    category: str | None = None
+    functional: bool | None = Field(default=None, strict=True)
+    specialist_repair: bool | None = Field(default=None, strict=True)
+    evidence_kind: Literal["asking", "verified_sale"] = "asking"
+    sold_price_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
+    observed_on: date | None = None
+    listed_on: date | None = None
+    sold_on: date | None = None
 
     @field_validator("url")
     @classmethod

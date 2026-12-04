@@ -63,7 +63,7 @@
       "Exclude subjective, speculative, luxury-authentication and complex-repair goods.",
       "Verify low-evidence items are flagged or excluded and estimates never invent verified sales."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-007",

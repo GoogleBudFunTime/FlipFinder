@@ -6,6 +6,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from flipfinder.models import Listing
+from flipfinder.valuation import value_listing
 
 
 def publish(database: Path, output: Path, source: Path | None = None) -> dict:
@@ -19,6 +20,15 @@ def publish(database: Path, output: Path, source: Path | None = None) -> dict:
             "(observed_at TEXT NOT NULL, marketplace TEXT NOT NULL, "
             "listing_id TEXT NOT NULL, payload TEXT NOT NULL)"
         )
+        history = [
+            Listing.model_validate_json(row[0])
+            for row in connection.execute("SELECT payload FROM listing_history")
+        ]
+        valuations = [
+            value_listing(item, history + listings, datetime.now(UTC).date())
+            for item in listings
+            if item.evidence_kind == "asking"
+        ]
         connection.executemany(
             "INSERT INTO listing_history VALUES (?, ?, ?, ?)",
             [
@@ -27,12 +37,13 @@ def publish(database: Path, output: Path, source: Path | None = None) -> dict:
             ],
         )
     publication = {
-        "schema_version": 1,
+        "schema_version": 2,
         "currency": "NZD",
         "generated_at": generated_at,
         "last_scan_completed_at": None,
         "source_status": "imported" if source else "not_configured",
-        "listings": [item.model_dump() for item in listings],
+        "listings": [item.model_dump(mode="json") for item in listings],
+        "valuations": valuations,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")

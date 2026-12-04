@@ -24,6 +24,33 @@ describe('public discovery contract', () => {
   it('accepts an honest unconfigured empty dataset', () => {
     expect(datasetSchema.parse(empty).last_scan_completed_at).toBeNull()
   })
+  it('reads v2 evidence separately and rejects invalid estimates', () => {
+    const valuation = {
+      listing_id: '1',
+      marketplace: 'trademe',
+      resale_cents: 16000,
+      verified_sale_count: 0,
+      asking_count: 5,
+      outliers_removed: 0,
+      confidence: 'low',
+      reason: 'Asking prices only',
+      evidence_as_of: '2026-12-04',
+    }
+    expect(
+      datasetSchema.parse({
+        ...empty,
+        schema_version: 2,
+        valuations: [valuation],
+      }).valuations[0].verified_sale_count,
+    ).toBe(0)
+    expect(
+      datasetSchema.safeParse({
+        ...empty,
+        schema_version: 2,
+        valuations: [{ ...valuation, resale_cents: -1 }],
+      }).success,
+    ).toBe(false)
+  })
   it('rejects non-NZD datasets and unsafe listing links', () => {
     expect(datasetSchema.safeParse({ ...empty, currency: 'USD' }).success).toBe(
       false,

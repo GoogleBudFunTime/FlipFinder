@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const datasetSchema = z.object({
+const legacyDatasetSchema = z.object({
   schema_version: z.literal(1),
   currency: z.literal('NZD'),
   generated_at: z.iso.datetime({ offset: true }),
@@ -28,6 +28,25 @@ export const datasetSchema = z.object({
     }),
   ),
 })
+const cents = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+export const valuationSchema = z.object({
+  listing_id: z.string().min(1),
+  marketplace: z.enum(['facebook', 'trademe']),
+  resale_cents: cents.nullable(),
+  verified_sale_count: cents,
+  asking_count: cents,
+  outliers_removed: cents,
+  confidence: z.enum(['insufficient', 'low', 'medium']),
+  reason: z.string(),
+  evidence_as_of: z.iso.date().nullable(),
+})
+export const datasetSchema = z.union([
+  legacyDatasetSchema.extend({
+    schema_version: z.literal(2),
+    valuations: z.array(valuationSchema),
+  }),
+  legacyDatasetSchema.transform((value) => ({ ...value, valuations: [] })),
+])
 
 export type Dataset = z.infer<typeof datasetSchema>
 
