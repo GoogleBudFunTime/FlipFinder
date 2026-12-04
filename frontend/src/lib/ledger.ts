@@ -29,7 +29,7 @@ const baseV1 = {
   date: z.iso.date(),
 }
 const base = { ...baseV1, ...metadata }
-const purchaseSchema = z.strictObject({
+const purchaseV2Schema = z.strictObject({
   ...base,
   kind: z.literal('purchase'),
   name: z.string().trim().min(1),
@@ -37,6 +37,11 @@ const purchaseSchema = z.strictObject({
   delivery: cents,
   repairs: cents,
   other: cents,
+})
+const purchaseSchema = purchaseV2Schema.extend({
+  category: z.enum(['camera', 'bicycle', 'other']).optional(),
+  preparation: z.enum(['none', 'cleaning']).optional(),
+  workMinutes: z.number().int().nonnegative().max(1440).optional(),
 })
 export const transactionSchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -71,7 +76,7 @@ const legacyTransactionSchema = z.discriminatedUnion('kind', [
     kind: z.literal('withdrawal'),
     amount: cents.positive(),
   }),
-  purchaseSchema.omit({ platform: true, url: true, notes: true }),
+  purchaseV2Schema.omit({ platform: true, url: true, notes: true }),
   z.strictObject({
     ...baseV1,
     kind: z.literal('sale'),
@@ -86,14 +91,25 @@ const legacyLedgerSchema = z.strictObject({
   version: z.literal(1),
   transactions: z.array(legacyTransactionSchema),
 })
-export const ledgerSchema = z.strictObject({
+const ledgerV2Schema = z.strictObject({
   version: z.literal(2),
+  transactions: z.array(
+    z.discriminatedUnion('kind', [
+      transactionSchema.options[0],
+      transactionSchema.options[1],
+      purchaseV2Schema,
+      transactionSchema.options[3],
+    ]),
+  ),
+})
+export const ledgerSchema = z.strictObject({
+  version: z.literal(3),
   transactions: z.array(transactionSchema),
 })
 export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
-export const emptyLedger: Ledger = { version: 2, transactions: [] }
+export const emptyLedger: Ledger = { version: 3, transactions: [] }
 // Keep the storage key stable so existing browser ledgers migrate on their next write.
 export const ledgerKey = 'flipfinder.ledger.v1'
 
@@ -117,6 +133,12 @@ export function ledgerTotals(ledger: Ledger) {
   let revenue = 0
   let completedCount = 0
   let holdingDays = 0
+  const completed: {
+    purchase: Purchase
+    sale: Extract<Transaction, { kind: 'sale' }>
+    profit: number
+    days: number
+  }[] = []
   const timeline: {
     date: string
     bankroll: number
@@ -162,10 +184,17 @@ export function ledgerTotals(ledger: Ledger) {
         inventoryCapital = safe(inventoryCapital - purchaseCost(item))
         revenue = safe(revenue + entry.price)
         completedCount++
-        holdingDays += Math.max(
+        const days = Math.max(
           1,
           (Date.parse(entry.date) - Date.parse(item.date)) / 86_400_000,
         )
+        holdingDays += days
+        completed.push({
+          purchase: item,
+          sale: entry,
+          profit: proceeds - purchaseCost(item),
+          days,
+        })
         inventory.delete(entry.purchaseId)
         break
       }
@@ -199,6 +228,7 @@ export function ledgerTotals(ledger: Ledger) {
       ? Math.round(realisedProfit / holdingDays)
       : 0,
     timeline,
+    completed,
     inventory: [...inventory.values()],
     transactions,
   }
@@ -206,11 +236,38 @@ export function ledgerTotals(ledger: Ledger) {
 
 export function parseLedger(value: unknown): Ledger {
   const legacy = legacyLedgerSchema.safeParse(value)
+  const previous = ledgerV2Schema.safeParse(value)
   const ledger = ledgerSchema.parse(
-    legacy.success ? { ...legacy.data, version: 2 } : value,
+    legacy.success
+      ? { ...legacy.data, version: 3 }
+      : previous.success
+        ? { ...previous.data, version: 3 }
+        : value,
   )
   ledgerTotals(ledger)
   return ledger
+}
+
+export function loadLedger(): {
+  ledger: Ledger
+  stored: string | null
+  error: string | null
+} {
+  try {
+    const stored = localStorage.getItem(ledgerKey)
+    return {
+      ledger: stored ? parseLedger(JSON.parse(stored)) : emptyLedger,
+      stored,
+      error: null,
+    }
+  } catch {
+    return {
+      ledger: emptyLedger,
+      stored: null,
+      error:
+        'Saved records could not be read. They have not been overwritten. Restore access to browser storage or recover your backup before recording more activity.',
+    }
+  }
 }
 
 export function editTransaction(

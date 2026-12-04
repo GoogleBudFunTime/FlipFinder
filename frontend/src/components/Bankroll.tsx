@@ -4,7 +4,7 @@ import { Performance } from '@/components/Performance'
 import {
   addTransaction,
   editTransaction,
-  emptyLedger,
+  loadLedger,
   ledgerKey,
   ledgerTotals,
   money,
@@ -14,28 +14,6 @@ import {
   type Ledger,
   type Transaction,
 } from '@/lib/ledger'
-
-function loadLedger(): {
-  ledger: Ledger
-  stored: string | null
-  error: string | null
-} {
-  try {
-    const stored = localStorage.getItem(ledgerKey)
-    return {
-      ledger: stored ? parseLedger(JSON.parse(stored)) : emptyLedger,
-      stored,
-      error: null,
-    }
-  } catch {
-    return {
-      ledger: emptyLedger,
-      stored: null,
-      error:
-        'Saved records could not be read. They have not been overwritten. Restore access to browser storage or recover your backup before recording more activity.',
-    }
-  }
-}
 
 function Amount({
   name,
@@ -137,6 +115,17 @@ export function Bankroll() {
                 delivery: amount('delivery'),
                 repairs: amount('repairs'),
                 other: amount('other'),
+                category:
+                  text('category') === 'camera'
+                    ? 'camera'
+                    : text('category') === 'bicycle'
+                      ? 'bicycle'
+                      : 'other',
+                preparation:
+                  text('preparation') === 'cleaning' ? 'cleaning' : 'none',
+                ...(text('workMinutes')
+                  ? { workMinutes: Number(text('workMinutes')) }
+                  : {}),
               }
             : {
                 ...base,
@@ -180,8 +169,8 @@ export function Bankroll() {
         <p>
           Exports contain your personal financial records. Store them privately.
           Imports replace this browser’s ledger only after full validation and
-          confirmation. Version 1 backups migrate to version 2; unknown versions
-          are rejected.
+          confirmation. Version 1 and 2 backups migrate to version 3; unknown
+          versions are rejected.
         </p>
         <div className="backup-actions">
           <Button
@@ -454,6 +443,54 @@ export function Bankroll() {
                   defaultValue={editing?.url ?? ''}
                 />
               </label>
+              {kind === 'purchase' && (
+                <>
+                  <label>
+                    Category
+                    <select
+                      name="category"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? (editing.category ?? 'other')
+                          : 'other'
+                      }
+                    >
+                      <option value="other">Other / not recorded</option>
+                      <option value="camera">Camera</option>
+                      <option value="bicycle">Bicycle</option>
+                    </select>
+                  </label>
+                  <label>
+                    Preparation
+                    <select
+                      name="preparation"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? (editing.preparation ?? 'none')
+                          : 'none'
+                      }
+                    >
+                      <option value="none">None / not recorded</option>
+                      <option value="cleaning">Simple cleaning</option>
+                    </select>
+                  </label>
+                  <label>
+                    Actual preparation minutes (optional)
+                    <input
+                      name="workMinutes"
+                      type="number"
+                      min="0"
+                      max="1440"
+                      step="1"
+                      defaultValue={
+                        editing?.kind === 'purchase'
+                          ? editing.workMinutes
+                          : undefined
+                      }
+                    />
+                  </label>
+                </>
+              )}
             </>
           )}
           <label>

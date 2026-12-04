@@ -12,6 +12,7 @@ import {
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { Bankroll } from '@/components/Bankroll'
+import { Achievements } from '@/components/Achievements'
 import { loadDataset, type Dataset } from '@/lib/dataset'
 
 type Section = 'discover' | 'bankroll' | 'achievements'
@@ -205,21 +206,7 @@ export default function App() {
           ) : section === 'bankroll' ? (
             <Bankroll />
           ) : (
-            <section className="opportunities">
-              <div className="empty-state">
-                <span className="empty-icon">
-                  <Trophy size={30} />
-                </span>
-                <h2>First Blood is waiting.</h2>
-                <p>
-                  Achievements will unlock from completed flips. No invented
-                  progress, just the bargains you actually land.
-                </p>
-                <span className="outline-label">
-                  Planned feature · not yet available
-                </span>
-              </div>
-            </section>
+            <Achievements />
           )}
           <footer>
             Built for the daily hunt.

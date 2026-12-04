@@ -173,7 +173,7 @@ describe('local ledger', () => {
       version: 1,
       transactions: [deposit, purchase, sale],
     })
-    expect(migrated.version).toBe(2)
+    expect(migrated.version).toBe(3)
     expect(migrated.transactions[1]).toEqual(purchase)
     expect(ledgerTotals(migrated).realisedProfit).toBe(5000)
     expect(() =>

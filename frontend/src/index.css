@@ -463,6 +463,53 @@ footer {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+.achievement-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+}
+.achievement-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.achievement-list li > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.achievement-list li > div {
+  min-width: 0;
+  flex: 1;
+}
+.achievement-list h3 {
+  font-weight: 650;
+  font-size: 16px;
+}
+.achievement-list label {
+  font-size: 12px;
+  display: block;
+  margin: 12px 0 8px;
+}
+.achievement-list progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--primary);
+  appearance: none;
+  border: 0;
+  background: var(--muted);
+}
+.achievement-list progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+.achievement-list progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.achievement-list progress::-moz-progress-bar {
+  background: var(--primary);
+}
 .performance-charts figcaption {
   color: var(--muted-foreground);
 }

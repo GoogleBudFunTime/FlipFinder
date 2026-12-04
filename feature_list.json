@@ -151,7 +151,7 @@
       "Verify automatic non-duplicate unlocks and documented ledger-edit behaviour.",
       "Display First Blood, Marketplace Menace, The Money Printer, Camera Roll, Wheel Deal, Speed Demon, Dumpster Diver, The Lowball Legend and Financial Menace."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-015",

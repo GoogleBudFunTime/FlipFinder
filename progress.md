@@ -117,3 +117,26 @@
   `/tmp/opencode/ff012-empty.png`; desktop/mobile images inspected. FF-012 passes.
 - Next: inspect remaining discovery/valuation dependencies and objective
   achievements; live collection and hosted checks retain their recorded blockers.
+
+## Session 6 — 2026-12-04 — FF-014 objective achievements
+
+- Added all nine named milestones, published exact thresholds, labelled progress,
+  locked/unlocked text and first qualifying dates. Counts, net profit, bankroll,
+  category, speed, high-return bargain and simple-cleaning evidence come from
+  validated ledger results; deposits alone cannot unlock wealth achievements.
+- Purchase forms explicitly record category, preparation and actual minutes.
+  Missing legacy metadata is unknown, not guessed. V3 backups preserve these
+  fields; strict v1/v2 migration remains supported with a stable storage key.
+- Unlocks are deterministic unique IDs, recalculated from history. Later losses
+  retain an earlier earned milestone; corrections/imports can remove that history
+  and therefore revoke the unlock. This behaviour is explained in the interface.
+- Checks: 16 frontend tests, build and lint passed, including all-nine thresholds,
+  empty/deposit-only locks, full-cost bargain exclusion, repeat evaluation,
+  corrected-loss revocation, missing evidence and invalid preparation time.
+- Browser verified recording category/cleaning, real local partial progress,
+  empty 0/9 and isolated fixture 9/9 with exact dates; no overflow at 1440×900,
+  390×844 or 320×844 in either theme. Screenshots
+  `/tmp/opencode/ff014-{1440,390,320}-{light,dark}.png` and `ff014-empty.png`.
+  Desktop/mobile images inspected. FF-014 passes; no notifications were added.
+- Next: private estimate-versus-actual calibration (FF-015), then remaining
+  marketplace dependencies and account architecture blockers.
