@@ -7,7 +7,7 @@
       "Run ./init.sh check from a clean checkout.",
       "Verify the Python import/export and frontend data-contract tests pass."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-002",

@@ -31,3 +31,14 @@
   source URLs, permitted access/session approach, rate limits and page fixtures.
 - Hosted persistence/deployment, live scraping and financial logic are not yet
   verified or implemented; relevant feature entries remain false.
+
+## Session 1 — 2026-12-04 — FF-001 reproducible foundation
+
+- Verified `./init.sh check` in a fresh Git worktree at
+  `/tmp/opencode/flipfinder-ff001`, starting with no installed dependencies.
+- Locked pnpm/uv installation, Prettier, ESLint, TypeScript/Vite build, Ruff
+  lint/format, 3 frontend contract tests and 12 engine tests all passed.
+- FF-001 now passes every acceptance step. No implementation changes were needed.
+- Git SSH remote access works. GitHub CLI authentication is unavailable, so hosted
+  workflow inspection/dispatch is currently blocked; pushes can use SSH.
+- Next: verify FF-002 in the browser, then continue through the feature ledger.
