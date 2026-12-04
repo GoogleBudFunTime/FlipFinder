@@ -233,7 +233,7 @@
       "Exclude artwork, subjective creative products, speculative collectibles, unusual decorative goods, luxury items needing specialist authentication, non-functional goods and complex/specialist repairs even when a broad source category includes them.",
       "Test a newly qualifying category outside the examples, unsuitable goods inside an otherwise allowed category, unknown functionality and sparse evidence; verify live coverage across practical categories and expose category qualification/exclusion reasons."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-023",

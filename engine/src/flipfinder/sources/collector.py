@@ -19,6 +19,13 @@ CATEGORIES = {
     "toys": ("toys-models", "toys"),
     "books": ("books", "books"),
     "furniture": ("s/furniture/k1c0-4", "furniture"),
+    "cameras": ("electronics-photography/digital-cameras", "camera"),
+    "bicycles": ("sports/cycling", "bicycle"),
+    "appliances": ("home-living/kitchen", "appliance"),
+    "tools": ("building-renovation/tools", "tools"),
+    "sports": ("sports", "sports equipment"),
+    "garden": ("home-living/outdoor-garden-conservatory", "garden tools"),
+    "musical_equipment": ("music-instruments/instruments", "musical instruments"),
 }
 SEEDS = {
     "trademe": {
@@ -30,7 +37,7 @@ SEEDS = {
         for category, (_, query) in CATEGORIES.items()
     },
 }
-MAX_DETAILS_PER_CATEGORY = 40
+MAX_DETAILS_PER_CATEGORY = 10
 NZ_REGIONS = (
     "auckland",
     "northland",

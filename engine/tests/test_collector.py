@@ -98,7 +98,16 @@ def test_category_budgets_identity_and_deduplication(monkeypatch):
     monkeypatch.setattr(collector, "navigate", go)
     monkeypatch.setattr(collector, "MAX_DETAILS_PER_CATEGORY", 2)
     items, coverage = asyncio.run(collector.collect_source(page, "trademe"))
-    assert len(items) == 14 and len(coverage) == 7
+    assert len(items) == 28 and len(coverage) == 14
+    assert {
+        "cameras",
+        "bicycles",
+        "appliances",
+        "tools",
+        "sports",
+        "garden",
+        "musical_equipment",
+    } <= set(collector.CATEGORIES)
     assert {item.category for item in items} == set(collector.CATEGORIES)
     assert all(
         report.discovered == 3 and report.visited == report.count == 2 for report in coverage
@@ -143,7 +152,7 @@ def test_category_errors_preserve_other_categories_and_access_blocks_stop_source
 
     monkeypatch.setattr(collector, "navigate", go)
     items, coverage = asyncio.run(collector.collect_source(page, "trademe"))
-    assert items == [] and len(coverage) == 7
+    assert items == [] and len(coverage) == 14
     assert coverage[1].status == "error" and coverage[2].status == "error"
     assert "No supported fixed-price" in coverage[2].message
     blocked = AsyncMock(side_effect=AccessBlocked("Login"))

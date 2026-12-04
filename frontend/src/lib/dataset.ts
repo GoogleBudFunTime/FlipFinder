@@ -97,6 +97,8 @@ const legacyDatasetSchema = z.object({
 })
 const cents = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 export const valuationSchema = z.object({
+  category_qualified: z.boolean().optional(),
+  qualification_reason: z.string().optional(),
   listing_id: z.string().min(1),
   marketplace: z.enum(['facebook', 'trademe']),
   resale_cents: cents.nullable(),

@@ -7,11 +7,12 @@ dataset artifact without scraping. The site links to both workflows
 and shows per-source attempt/success times, counts, outcome messages and raw
 listing evidence separately from cash-safe recommendations.
 
-Owner-authorised scope covers electronics/photography, computers, gaming,
-clothing/fashion, toys/models, books and furniture, using the exact category URLs
+Owner-authorised scope covers electronics/photography, cameras, computers, gaming,
+bicycles, furniture, appliances, tools, sports, garden, musical equipment,
+clothing/fashion, toys/models and books, using the exact category URLs
 and corresponding Facebook Auckland searches in
 `engine/src/flipfinder/sources/collector.py`. Each category checks its first public
-results page and up to 40 fixed-price detail links. Duplicate links are visited
+results page and up to 10 fixed-price detail links (140 per source). Duplicate links are visited
 once across categories. This is bounded coverage, not all marketplace inventory.
 Requests are sequential with two-second minimum spacing, 30-second navigation
 timeouts, fresh unauthenticated contexts and no retries. A page-format error is
@@ -45,10 +46,17 @@ does not establish successful authenticated Facebook listing collection. FF-003
 must remain incomplete until its full live acceptance is established.
 
 Category coverage exposes discovered fixed-price links, detail pages visited,
-verified NZ listings and outcome messages. Clothing, toys and books join the
-practical valuation allowlist. Unknown model/condition/functionality, insufficient
-exact comparables and unknown costs still prevent profitability claims; speculative
-goods remain excluded by the product scope. No travel-distance scoring is used.
+verified NZ listings and outcome messages. Category names are not a valuation allowlist:
+new categories qualify only through the same objective evidence. Explicit art/decor,
+luxury/authentication, collectible/speculative and nonfunctional/specialist-repair goods
+are excluded even inside a normally practical seed. Unknown model/condition/functionality,
+insufficient exact comparables and unknown costs still prevent profitability claims.
+Qualification requires conservative resale from at least three exact dated sales (or
+five asking comparables for a resale-only estimate), supported sale duration within
+30 days, purchase/resale no more than $NZ500, and no more than ten documented work
+minutes. These are conservative product thresholds, not measured market probabilities.
+Asking-only resale without supported time does not qualify. Each valuation publishes
+its qualification result and reason. No travel-distance scoring is used.
 
 ## Facebook account access
 

@@ -98,3 +98,44 @@ def test_excludes_speculative_subjective_and_unknown_functionality(changes):
         ]
         is None
     )
+
+
+def test_new_category_needs_objective_cheap_quick_evidence_not_a_name():
+    target = listing(category="office_equipment", model="Shredder 20", work_minutes=0)
+    comparisons = [
+        x.model_copy(
+            update={
+                "category": target.category,
+                "model": target.model,
+                "listed_on": TODAY - timedelta(days=7),
+            }
+        )
+        for x in evidence([20000] * 3)
+    ]
+    result = value_listing(target, comparisons, TODAY)
+    assert result["category_qualified"] is True
+    assert result["selling_days"] == 7
+    assert result["resale_cents"] == 18000
+    for changes in (
+        {"work_minutes": None},
+        {"work_minutes": 11},
+        {"price_cents": 50001},
+        {"functional": None},
+        {"title": "Camera for parts"},
+        {"description": "Fine art investment piece"},
+    ):
+        assert (
+            value_listing(target.model_copy(update=changes), comparisons, TODAY)[
+                "category_qualified"
+            ]
+            is False
+        )
+    assert value_listing(target, comparisons[:2], TODAY)["category_qualified"] is False
+    slow = [x.model_copy(update={"listed_on": TODAY - timedelta(days=31)}) for x in comparisons]
+    assert value_listing(target, slow, TODAY)["category_qualified"] is False
+    assert (
+        value_listing(
+            listing(title="Antique camera", work_minutes=0), evidence([20000] * 3), TODAY
+        )["resale_cents"]
+        is None
+    )

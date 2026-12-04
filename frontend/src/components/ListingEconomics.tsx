@@ -105,6 +105,10 @@ export function ListingEconomics({
       <p className="economics-evidence">
         {valuation?.reason ?? 'Asking price alone is not resale evidence.'}
       </p>
+      <p className="economics-evidence">
+        {valuation?.qualification_reason ??
+          'Category qualification not recorded; category name alone does not establish suitability.'}
+      </p>
     </section>
   )
 }

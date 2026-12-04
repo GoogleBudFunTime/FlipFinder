@@ -15,11 +15,12 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
     >
       <h2 id="fetch-title">Marketplace fetching</h2>
       <p>
-        Daily GitHub Actions fetch at 17:17 UTC across electronics, computers,
-        gaming, clothing, toys, books and furniture. Each category checks its
-        first public results page, up to 40 fixed-price listings. Coverage and
-        access outcomes are shown below; these are source observations, not
-        guaranteed profits.
+        Daily GitHub Actions fetch at 17:17 UTC across electronics, cameras,
+        computers, gaming, bicycles, furniture, appliances, tools, sports,
+        garden, musical equipment, clothing, toys and books. Each category
+        checks its first public results page, up to 10 fixed-price listings (140
+        details per source). Coverage and access outcomes are shown below; these
+        are source observations, not guaranteed profits.
       </p>
       <div className="form-actions">
         <a

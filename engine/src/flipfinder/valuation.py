@@ -1,24 +1,15 @@
+import re
 from datetime import date
 
 from flipfinder.deduplication import group_listings
 from flipfinder.models import Listing
 
-PRACTICAL_CATEGORIES = {
-    "electronics",
-    "cameras",
-    "computers",
-    "gaming",
-    "bicycles",
-    "furniture",
-    "appliances",
-    "tools",
-    "sports",
-    "garden",
-    "musical_equipment",
-    "clothing",
-    "toys",
-    "books",
-}
+EXCLUDED_CATEGORIES = {"art", "decor", "home_decor", "luxury", "collectibles", "speculative"}
+UNSUITABLE = re.compile(
+    r"\b(?:non[- ]?functional|not working|for parts|spares or repair|specialist repair|"
+    r"authentication required|limited edition collectible|investment piece|antique|fine art)\b",
+    re.I,
+)
 
 
 def median(values: list[int]) -> int:
@@ -31,7 +22,9 @@ def eligible(item: Listing) -> bool:
     return bool(
         item.model
         and item.condition in {"new", "good", "fair"}
-        and item.category in PRACTICAL_CATEGORIES
+        and item.category
+        and item.category.casefold() not in EXCLUDED_CATEGORIES
+        and not UNSUITABLE.search(f"{item.title} {item.description or ''}")
         and item.functional is True
         and item.specialist_repair is False
     )
@@ -49,9 +42,12 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         "reason": "Unknown functionality, excluded category, repair or identity.",
         "evidence_as_of": None,
         "selling_days": None,
+        "category_qualified": False,
+        "qualification_reason": "Unknown identity/functionality or unsuitable goods/repair.",
     }
     if not eligible(item):
         return result
+    result["qualification_reason"] = "Insufficient fresh exact-model comparable evidence."
     matched = {}
     for other, _ in group_listings(observations):
         if (
@@ -123,5 +119,21 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
             for x in matched.values()
             if (x.evidence_kind == "verified_sale") == verified
         ).isoformat(),
+    )
+    # A category name cannot establish demand or cheap, quick turnover.
+    result["category_qualified"] = bool(
+        result["selling_days"] is not None
+        and result["selling_days"] <= 30
+        and max(item.price_cents, result["resale_cents"]) <= 50000
+        and item.work_minutes is not None
+        and item.work_minutes <= 10
+        and (not item.work_minutes or item.work_description)
+    )
+    result["qualification_reason"] = (
+        "Qualified: exact-model resale evidence, dated demand within 30 days, "
+        "purchase/resale at most $NZ500 and at most ten documented work minutes."
+        if result["category_qualified"]
+        else "Not qualified: require dated sale-time evidence within 30 days, purchase/resale "
+        "at most $NZ500 and at most ten documented work minutes."
     )
     return result

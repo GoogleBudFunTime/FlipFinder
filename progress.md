@@ -638,3 +638,34 @@
   `/tmp/opencode/ff020-{width}-{theme}.png`; inspected desktop light and 320px dark.
 - FF-020 passes. Next FF-022 evidence-based category qualification; live valuation
   coverage remains limited by public identity/condition/evidence availability.
+
+## Session 28 — 2026-12-04 — FF-022 evidence-qualified practical categories
+
+- Replaced the valuation category allowlist with exact-model/specification/condition
+  evidence qualification. New practical categories can qualify; subjective/art/decor,
+  luxury, collectibles/speculation, nonfunctional and specialist-repair descriptions
+  remain excluded. Cheap/quick policy is documented: at most $NZ500 purchase/resale,
+  at most 30 supported selling days and ten documented work minutes. Sparse, unknown
+  or asking-only evidence without supported duration is not actionable qualification.
+- Published qualification flags/reasons, visible outside listing disclosures, and
+  prevented unqualified records from ranking. Expanded bounded seeds to all eleven
+  requested practical groups, retaining clothing/toys/books; ten details/category,
+  140/source, two-second spacing and existing source-wide access stops.
+- Live one-detail-per-category smoke probe visited all fourteen Trade Me seeds:
+  twelve distinct NZ observations retained; toys had an unsupported detail; books'
+  first link was already visited. Facebook stopped at login. Actual observations
+  lack explicit identity/functionality/duration evidence: zero qualified, zero
+  invented recommendations. Local evidence `/tmp/opencode/ff022-live.json`, exported
+  reader-compatible dataset `/tmp/opencode/ff022-dataset.json`. This reduced-budget
+  probe is not a full daily collection or completed two-source scan.
+- Checks: 64 engine tests initially passed; two seven-category expectations were
+  updated to the new fourteen-category acceptance and focused tests passed. New
+  office-equipment, unsuitable in-category, unknown, sparse, costly/slow/work-limit
+  cases pass. Ruff check/format, 38 frontend tests, build, lint and formatting pass.
+  Browser loaded the actual live exported dataset, verified coverage and exclusion
+  reasons at 1440x900, 390x844 and 320x844 in both themes; no overflow. Screenshots
+  `/tmp/opencode/ff022-{coverage,reasons}-{width}-{theme}.png`, inspected desktop
+  coverage and 320px unknown/reasons. FF-022 passes.
+- Next FF-023. Hosted inspection/manual dispatch is blocked by unauthenticated
+  GitHub CLI (`gh auth login` required); SSH pushes work. Consecutive hosted daily
+  verification and actual deployed usable valuations remain unproven, not passing.
