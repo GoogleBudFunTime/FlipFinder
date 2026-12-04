@@ -131,11 +131,11 @@ export default function App() {
             <>
               <div className="summary-strip">
                 <div>
-                  <span>Expected net profit / day</span>
+                  <span>Valuation basis</span>
                   <strong className="profit-value">
-                    — <small>$NZ / day</small>
+                    Conservative evidence
                   </strong>
-                  <p>Ranked after valuation and cash checks</p>
+                  <p>Personalised net profit/day is shown on eligible items</p>
                 </div>
                 <div>
                   <span>Discovery status</span>
@@ -144,7 +144,9 @@ export default function App() {
                       ? 'Unavailable'
                       : !dataset
                         ? 'Loading…'
-                        : 'Awaiting first scan'}
+                        : dataset.source_status === 'imported'
+                          ? 'Imported evidence'
+                          : 'Awaiting first scan'}
                   </strong>
                   <p>
                     Last completed scan:{' '}
@@ -156,52 +158,58 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              <section
-                className="opportunities"
-                aria-labelledby="opportunities-title"
-              >
-                <div className="section-heading">
-                  <h2 id="opportunities-title">
-                    Daily opportunities <span className="count">0 ranked</span>
-                  </h2>
-                  <ListFilter size={18} aria-hidden="true" />
-                </div>
-                <div className="empty-state" role={error ? 'alert' : 'status'}>
-                  <span className="empty-icon">
-                    <ScanLine size={30} />
-                  </span>
-                  <h3>
-                    {error
-                      ? 'Let’s try that again.'
-                      : !dataset
-                        ? 'Loading discovery data…'
-                        : 'Your next opportunity starts here.'}
-                  </h3>
-                  <p>
-                    {error ??
-                      'Marketplace collection and valuation are being connected. Only evidence-backed, cash-checked opportunities will appear in this list.'}
-                  </p>
-                  {error && (
-                    <Button onClick={() => setAttempt(attempt + 1)}>
-                      Retry loading
-                    </Button>
-                  )}
-                  {dataset && !error && (
-                    <span className="outline-label">
-                      {dataset.listings.length
-                        ? `${dataset.listings.length} imported listings · valuation pending`
-                        : 'No live marketplace scan has run'}
+              {(!dataset || error) && (
+                <section
+                  className="opportunities"
+                  aria-labelledby="opportunities-title"
+                >
+                  <div className="section-heading">
+                    <h2 id="opportunities-title">
+                      Daily opportunities{' '}
+                      <span className="count">0 ranked</span>
+                    </h2>
+                    <ListFilter size={18} aria-hidden="true" />
+                  </div>
+                  <div
+                    className="empty-state"
+                    role={error ? 'alert' : 'status'}
+                  >
+                    <span className="empty-icon">
+                      <ScanLine size={30} />
                     </span>
-                  )}
-                </div>
-              </section>
+                    <h3>
+                      {error
+                        ? 'Let’s try that again.'
+                        : !dataset
+                          ? 'Loading discovery data…'
+                          : 'Your next opportunity starts here.'}
+                    </h3>
+                    <p>
+                      {error ??
+                        'Marketplace collection and valuation are being connected. Only evidence-backed, cash-checked opportunities will appear in this list.'}
+                    </p>
+                    {error && (
+                      <Button onClick={() => setAttempt(attempt + 1)}>
+                        Retry loading
+                      </Button>
+                    )}
+                    {dataset && !error && (
+                      <span className="outline-label">
+                        {dataset.listings.length
+                          ? `${dataset.listings.length} imported listings · valuation pending`
+                          : 'No live marketplace scan has run'}
+                      </span>
+                    )}
+                  </div>
+                </section>
+              )}
               {dataset && !error && <Discovery dataset={dataset} />}
               <div className="principle">
                 <CircleHelp size={18} />
                 <p>
                   <strong>Profit is only useful if it’s realistic.</strong>{' '}
-                  Purchase costs, delivery, fees and minor repairs will all
-                  count. Asking prices alone won’t be treated as verified sales.
+                  Purchase costs, delivery, fees and minor repairs all count.
+                  Asking prices alone are never treated as verified sales.
                 </p>
               </div>
             </>

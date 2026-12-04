@@ -52,6 +52,13 @@ export function allocation(
         valuation.verified_sale_count >= 10 &&
         (valuation.selling_days ?? Infinity) <= 7 &&
         rank.net_profit_cents >= rank.upfront_cents / 4
+      if (
+        ledger.transactions.some(
+          (entry) => entry.kind === 'purchase' && entry.url === item.url,
+        ) ||
+        ledger.dismissed.some((entry) => entry.url === item.url)
+      )
+        return []
       const exposurePercent = Math.min(
         preferences.maximumExposurePercent,
         exceptional ? 20 : 10,
@@ -73,6 +80,9 @@ export function allocation(
           rank,
           valuation,
           upfrontCents: rank.upfront_cents,
+          bankrollPercent: totals.bankroll
+            ? (100 * rank.upfront_cents) / totals.bankroll
+            : 0,
           exposurePercent,
           cashPercent: totals.cash
             ? (100 * rank.upfront_cents) / totals.cash

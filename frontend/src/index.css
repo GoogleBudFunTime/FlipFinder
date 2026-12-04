@@ -451,6 +451,48 @@ footer {
   display: inline-block;
   padding-block: 12px;
 }
+.opportunity-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.opportunity-list > li {
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.opportunity-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.opportunity-heading h3 {
+  font-size: 20px;
+  margin: 0;
+}
+.opportunity-heading strong {
+  font-size: 25px;
+  color: var(--primary);
+}
+.opportunity-list p {
+  color: var(--muted-foreground);
+  margin: 12px 0;
+}
+.opportunity-list summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.opportunity-costs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+}
+.opportunity-costs dd {
+  margin: 4px 0;
+  font-weight: 600;
+}
 .performance-charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

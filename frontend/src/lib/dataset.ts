@@ -25,6 +25,31 @@ const legacyDatasetSchema = z.object({
       price_cents: z.number().int().nonnegative(),
       delivery_cents: z.number().int().nonnegative().nullable(),
       location: z.string().nullable(),
+      model: z.string().nullable().optional(),
+      specifications: z.record(z.string(), z.string()).optional(),
+      condition: z.string().nullable().optional(),
+      category: z.string().nullable().optional(),
+      observed_on: z.iso.date().nullable().optional(),
+      listed_on: z.iso.date().nullable().optional(),
+      selling_delivery_cents: z
+        .number()
+        .int()
+        .nonnegative()
+        .safe()
+        .nullable()
+        .optional(),
+      fees_cents: z.number().int().nonnegative().safe().nullable().optional(),
+      repair_cents: z.number().int().nonnegative().safe().nullable().optional(),
+      other_cents: z.number().int().nonnegative().safe().nullable().optional(),
+      work_description: z.string().nullable().optional(),
+      work_minutes: z.number().int().nonnegative().nullable().optional(),
+      value_uplift_cents: z
+        .number()
+        .int()
+        .nonnegative()
+        .safe()
+        .nullable()
+        .optional(),
     }),
   ),
 })

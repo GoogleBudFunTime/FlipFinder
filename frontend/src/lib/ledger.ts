@@ -127,13 +127,20 @@ const ledgerV2Schema = z.strictObject({
   ),
 })
 export const ledgerSchema = z.strictObject({
-  version: z.literal(4),
+  version: z.literal(5),
   transactions: z.array(transactionSchema),
+  dismissed: z.array(
+    z.strictObject({ url: metadata.url.unwrap(), title: z.string().min(1) }),
+  ),
 })
 export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
-export const emptyLedger: Ledger = { version: 4, transactions: [] }
+export const emptyLedger: Ledger = {
+  version: 5,
+  transactions: [],
+  dismissed: [],
+}
 // Keep the storage key stable so existing browser ledgers migrate on their next write.
 export const ledgerKey = 'flipfinder.ledger.v1'
 
@@ -262,6 +269,7 @@ export function parseLedger(value: unknown): Ledger {
   const legacy = legacyLedgerSchema.safeParse(value)
   const previous = ledgerV2Schema.safeParse(value)
   const v3 = ledgerSchema
+    .omit({ dismissed: true })
     .extend({
       version: z.literal(3),
       transactions: z.array(
@@ -274,14 +282,20 @@ export function parseLedger(value: unknown): Ledger {
       ),
     })
     .safeParse(value)
+  const v4 = ledgerSchema
+    .omit({ dismissed: true })
+    .extend({ version: z.literal(4) })
+    .safeParse(value)
   const ledger = ledgerSchema.parse(
     legacy.success
-      ? { ...legacy.data, version: 4 }
+      ? { ...legacy.data, version: 5, dismissed: [] }
       : previous.success
-        ? { ...previous.data, version: 4 }
+        ? { ...previous.data, version: 5, dismissed: [] }
         : v3.success
-          ? { ...v3.data, version: 4 }
-          : value,
+          ? { ...v3.data, version: 5, dismissed: [] }
+          : v4.success
+            ? { ...v4.data, version: 5, dismissed: [] }
+            : value,
   )
   ledgerTotals(ledger)
   return ledger

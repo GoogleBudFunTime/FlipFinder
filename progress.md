@@ -216,3 +216,27 @@
   saved by keyboard and persisted on reload. Both themes at 1440×900, 390×844 and
   320×844 had no overflow; `/tmp/opencode/ff008-*-*.png` inspected. Form control
   styling corrected to reuse ledger tokens. FF-008 passes; next FF-009 actions.
+
+## Session 11 — 2026-12-04 — FF-009 actionable discovery; main integration
+
+- Replaced the discovery placeholder with evidence/cost/work details, prominent
+  net profit/day, dates, exact model/specifications, source/location, original
+  links, cash/exposure and conservative rationale. Search, category, source,
+  confidence, time and exposure filters complement money preferences; eight sort
+  modes include profit, price and risk-adjusted profit/day.
+- Bought requires an explicit dated actual-cost form. Whole-ledger replay and
+  fresh cash/exposure/profit checks prevent overspend and double debit; buying
+  creates inventory at actual cost and freezes the available original baseline.
+- Private dismiss/review/restore changes no finances. V5 ledger backups include
+  dismissals; strict versions 1–4 migrate. Bought URLs remain suppressed privately.
+- Checks: 25 frontend tests, build and lint passed. Browser fixture verified
+  source filtering, dismissal/reload/restoration, keyboard purchase disclosure
+  and actual price correction. Confirming 55+10 acquisition costs moved 65 from
+  cash to inventory, preserving 1,000 bankroll. No marketplace purchase was made.
+- Both themes checked at 1440×900, 390×844 and 320×844, no overflow. Screenshots
+  `/tmp/opencode/ff009-{1440,390,320}-{light,dark}.png` inspected. FF-009 passes.
+- Owner requested completed work on main: fast-forwarded/pushed all prior feature
+  commits through FF-008 to main. Finish this discovery branch then merge it;
+  subsequent implementation uses main, except investigative discovery work.
+- Next: FF-005 deduplication/freshness and FF-013 ageing; live collection/hosted
+  proof and deferred authentication retain explicit blockers.

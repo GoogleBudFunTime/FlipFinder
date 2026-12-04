@@ -1,0 +1,142 @@
+import { allocation, type Preferences } from './allocation'
+import {
+  addTransaction,
+  parseLedger,
+  purchaseCost,
+  ledgerTotals,
+  type Ledger,
+  type Purchase,
+} from './ledger'
+export type Opportunity = ReturnType<typeof allocation>['candidates'][number]
+export type Sort =
+  | 'score'
+  | 'profit'
+  | 'price'
+  | 'category'
+  | 'source'
+  | 'time'
+  | 'exposure'
+  | 'confidence'
+export function filterOpportunities(
+  items: Opportunity[],
+  filters: {
+    query: string
+    category: string
+    source: string
+    confidence: string
+    maximumDays: number
+    maximumExposure: number
+    sort: Sort
+  },
+) {
+  return items
+    .filter(
+      ({ item, valuation, bankrollPercent }) =>
+        item.title.toLowerCase().includes(filters.query.toLowerCase()) &&
+        (!filters.category || item.category === filters.category) &&
+        (!filters.source || item.marketplace === filters.source) &&
+        (!filters.confidence || valuation.confidence === filters.confidence) &&
+        (valuation.selling_days ?? Infinity) <= filters.maximumDays &&
+        bankrollPercent <= filters.maximumExposure,
+    )
+    .sort((a, b) => {
+      switch (filters.sort) {
+        case 'profit':
+          return (b.rank.net_profit_cents ?? 0) - (a.rank.net_profit_cents ?? 0)
+        case 'price':
+          return a.item.price_cents - b.item.price_cents
+        case 'category':
+          return (a.item.category ?? '').localeCompare(b.item.category ?? '')
+        case 'source':
+          return a.item.marketplace.localeCompare(b.item.marketplace)
+        case 'time':
+          return (
+            (a.valuation.selling_days ?? Infinity) -
+            (b.valuation.selling_days ?? Infinity)
+          )
+        case 'exposure':
+          return a.upfrontCents - b.upfrontCents
+        case 'confidence':
+          return b.valuation.confidence.localeCompare(a.valuation.confidence)
+        default:
+          return (b.rank.score_cents ?? 0) - (a.rank.score_cents ?? 0)
+      }
+    })
+}
+export function confirmPurchase(
+  ledger: Ledger,
+  candidate: Opportunity,
+  actual: Pick<Purchase, 'date' | 'price' | 'delivery' | 'repairs' | 'other'>,
+  preferences: Preferences,
+): Ledger {
+  if (
+    ledger.transactions.some(
+      (x) => x.kind === 'purchase' && x.url === candidate.item.url,
+    )
+  )
+    throw new Error('This listing is already recorded as bought.')
+  const item = candidate.item
+  const transaction: Purchase = {
+    id: crypto.randomUUID(),
+    kind: 'purchase',
+    name: item.title,
+    url: item.url,
+    platform: item.marketplace,
+    ...actual,
+  }
+  const cost = purchaseCost(transaction)
+  const net =
+    (candidate.rank.net_profit_cents ?? 0) - (cost - candidate.upfrontCents)
+  const days = candidate.valuation.selling_days
+  const exceptional =
+    candidate.valuation.confidence === 'medium' &&
+    candidate.valuation.verified_sale_count >= 10 &&
+    (days ?? Infinity) <= 7 &&
+    net >= cost / 4
+  const percent = Math.min(
+    preferences.maximumExposurePercent,
+    exceptional ? 20 : 10,
+  )
+  const balance = ledgerTotals(ledger)
+  const limit = Number((BigInt(balance.bankroll) * BigInt(percent)) / 100n)
+  if (
+    cost > balance.cash ||
+    cost > limit ||
+    actual.price > preferences.maximumPrice ||
+    net < preferences.minimumProfit ||
+    days === null ||
+    net / days < preferences.minimumProfitPerDay
+  )
+    throw new Error(
+      'Actual costs exceed your cash, exposure or profit limits. Review this purchase before recording it.',
+    )
+  if (
+    candidate.valuation.resale_cents !== null &&
+    days !== null &&
+    item.repair_cents != null &&
+    item.fees_cents != null &&
+    item.selling_delivery_cents != null
+  )
+    transaction.estimate = {
+      recordedAt: new Date().toISOString(),
+      resale: candidate.valuation.resale_cents,
+      sellingCosts: item.fees_cents + item.selling_delivery_cents,
+      acquisitionCost: candidate.upfrontCents,
+      repairCost: item.repair_cents,
+      days,
+      workMinutes: item.work_minutes ?? 0,
+    }
+  return addTransaction(ledger, transaction)
+}
+export function dismiss(
+  ledger: Ledger,
+  item: { url: string; title: string },
+): Ledger {
+  return parseLedger({
+    ...ledger,
+    dismissed: [
+      ...ledger.dismissed.filter((x) => x.url !== item.url),
+      { url: item.url, title: item.title },
+    ],
+  })
+}

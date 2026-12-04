@@ -190,7 +190,7 @@ export function Bankroll() {
         <p>
           Exports contain your personal financial records. Store them privately.
           Imports replace this browser’s ledger only after full validation and
-          confirmation. Version 1–3 backups migrate to version 4; unknown
+          confirmation. Version 1–4 backups migrate to version 5; unknown
           versions are rejected.
         </p>
         <div className="backup-actions">

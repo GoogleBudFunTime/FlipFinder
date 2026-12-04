@@ -96,7 +96,7 @@
       "Confirm actual purchase cost before debiting cash and adding inventory.",
       "Dismiss without financial changes and review dismissed items."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-010",

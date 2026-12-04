@@ -7,11 +7,20 @@ import {
   preferencesSchema,
   type Preferences,
 } from '@/lib/allocation'
-import { loadLedger, money, parseMoney } from '@/lib/ledger'
+import {
+  loadLedger,
+  money,
+  parseMoney,
+  parseLedger,
+  ledgerKey,
+  type Ledger,
+} from '@/lib/ledger'
+import { confirmPurchase, dismiss } from '@/lib/discovery'
+import { OpportunityList } from './OpportunityList'
 import type { Dataset } from '@/lib/dataset'
 
 export function Discovery({ dataset }: { dataset: Dataset }) {
-  const [ledger] = useState(loadLedger)
+  const [ledger, setLedger] = useState(loadLedger)
   const [settings, setSettings] = useState(() => {
     try {
       const raw = localStorage.getItem(preferencesKey)
@@ -31,6 +40,27 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
   })
   const [feedback, setFeedback] = useState('')
   const result = allocation(dataset, ledger.ledger, settings.value)
+  function persist(next: Ledger) {
+    if (ledger.error || settings.error)
+      throw new Error('Saved data must be recovered before recording activity.')
+    if (localStorage.getItem(ledgerKey) !== ledger.stored)
+      throw new Error('Records changed in another tab. Reload before saving.')
+    const stored = JSON.stringify(next)
+    localStorage.setItem(ledgerKey, stored)
+    setLedger({ ledger: next, stored, error: null })
+  }
+  function action(run: () => void) {
+    try {
+      run()
+      setFeedback('Saved locally. Cash and suggestions have been recomputed.')
+    } catch (cause) {
+      setFeedback(
+        cause instanceof Error
+          ? cause.message
+          : 'Could not save; existing records unchanged.',
+      )
+    }
+  }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -59,66 +89,130 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
     }
   }
   return (
-    <section
-      className="opportunities ledger-section ledger"
-      aria-labelledby="allocation-title"
-    >
-      <h2 id="allocation-title">Your cash-safe limits</h2>
-      <p>
-        Cash {money(result.totals.cash)} · inventory at cost{' '}
-        {money(result.totals.inventoryCapital)} · bankroll{' '}
-        {money(result.totals.bankroll)}. Inventory is not spendable cash.
-      </p>
-      <p>
-        Ordinary items are capped at 10% of bankroll; exceptional returns with
-        at least 10 verified sales and at most seven-day selling time can reach
-        20%. Your lower personal limit always wins. Suggested baskets never
-        exceed available cash; they do not reserve it.
-      </p>
-      {ledger.error && <p role="alert">{ledger.error}</p>}
-      {settings.error && <p role="alert">{settings.error}</p>}
-      <form className="ledger-form" onSubmit={save}>
-        {(
-          ['minimumProfit', 'minimumProfitPerDay', 'maximumPrice'] as const
-        ).map((name, index) => (
-          <label key={name}>
-            {
-              [
-                'Minimum net profit',
-                'Minimum net profit / day',
-                'Maximum purchase price',
-              ][index]
-            }{' '}
-            ($NZ)
+    <>
+      <section
+        className="opportunities ledger-section ledger"
+        aria-labelledby="allocation-title"
+      >
+        <h2 id="allocation-title">Your cash-safe limits</h2>
+        <p>
+          Cash {money(result.totals.cash)} · inventory at cost{' '}
+          {money(result.totals.inventoryCapital)} · bankroll{' '}
+          {money(result.totals.bankroll)}. Inventory is not spendable cash.
+        </p>
+        <p>
+          Ordinary items are capped at 10% of bankroll; exceptional returns with
+          at least 10 verified sales and at most seven-day selling time can
+          reach 20%. Your lower personal limit always wins. Suggested baskets
+          never exceed available cash; they do not reserve it.
+        </p>
+        {ledger.error && <p role="alert">{ledger.error}</p>}
+        {settings.error && <p role="alert">{settings.error}</p>}
+        <form className="ledger-form" onSubmit={save}>
+          {(
+            ['minimumProfit', 'minimumProfitPerDay', 'maximumPrice'] as const
+          ).map((name, index) => (
+            <label key={name}>
+              {
+                [
+                  'Minimum net profit',
+                  'Minimum net profit / day',
+                  'Maximum purchase price',
+                ][index]
+              }{' '}
+              ($NZ)
+              <input
+                name={name}
+                required
+                inputMode="decimal"
+                pattern="[0-9]+(\.[0-9]{1,2})?"
+                defaultValue={(settings.value[name] / 100).toFixed(2)}
+              />
+            </label>
+          ))}
+          <label>
+            Maximum single-item bankroll exposure (%)
             <input
-              name={name}
+              name="maximumExposurePercent"
+              type="number"
+              min="1"
+              max="100"
+              step="1"
               required
-              inputMode="decimal"
-              pattern="[0-9]+(\.[0-9]{1,2})?"
-              defaultValue={(settings.value[name] / 100).toFixed(2)}
+              defaultValue={settings.value.maximumExposurePercent}
             />
           </label>
-        ))}
-        <label>
-          Maximum single-item bankroll exposure (%)
-          <input
-            name="maximumExposurePercent"
-            type="number"
-            min="1"
-            max="100"
-            step="1"
-            required
-            defaultValue={settings.value.maximumExposurePercent}
-          />
-        </label>
-        <div className="form-actions">
-          <Button type="submit">Save limits</Button>
-        </div>
-      </form>
-      <p role="status">
-        {feedback ||
-          `${result.candidates.length} eligible · ${result.suggested.length} in the cash-safe suggested basket`}
-      </p>
-    </section>
+          <div className="form-actions">
+            <Button type="submit">Save limits</Button>
+          </div>
+        </form>
+        <p role="status">
+          {feedback ||
+            `${result.candidates.length} eligible · ${result.suggested.length} in the cash-safe suggested basket`}
+        </p>
+      </section>
+      <OpportunityList
+        items={result.candidates}
+        blocked={Boolean(ledger.error || settings.error)}
+        onDismiss={(candidate) =>
+          action(() => persist(dismiss(ledger.ledger, candidate.item)))
+        }
+        onBuy={(candidate, data) =>
+          action(() =>
+            persist(
+              confirmPurchase(
+                ledger.ledger,
+                candidate,
+                {
+                  date: String(data.get('date')),
+                  price: parseMoney(String(data.get('price'))),
+                  delivery: parseMoney(String(data.get('delivery'))),
+                  repairs: parseMoney(String(data.get('repairs'))),
+                  other: parseMoney(String(data.get('other'))),
+                },
+                settings.value,
+              ),
+            ),
+          )
+        }
+      />
+      <section
+        className="opportunities ledger-section"
+        aria-label="Dismissed listings"
+      >
+        <h2>Dismissed listings</h2>
+        <p>
+          Private in this browser and included in ledger backups. Dismissal
+          never changes money.
+        </p>
+        {!ledger.ledger.dismissed.length ? (
+          <p>No dismissed listings.</p>
+        ) : (
+          <ul className="record-list">
+            {ledger.ledger.dismissed.map((item) => (
+              <li key={item.url}>
+                <span>{item.title}</span>
+                <Button
+                  onClick={() =>
+                    action(() =>
+                      persist(
+                        parseLedger({
+                          ...ledger.ledger,
+                          dismissed: ledger.ledger.dismissed.filter(
+                            (x) => x.url !== item.url,
+                          ),
+                        }),
+                      ),
+                    )
+                  }
+                >
+                  Restore {item.title}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   )
 }
