@@ -460,3 +460,25 @@
 - FF-017 awaits the corrected live multi-category collection outcome. Facebook
   remains login-blocked; no secret values, saved sessions or private records were
   added to the repository or public dataset.
+
+## Session 21 — 2026-12-04 — multi-category acceptance (FF-017)
+
+- Corrected live collection verified 126 NZ observations: electronics 36,
+  computers 2, gaming 2, clothing 40, toys 1, books 19 and furniture 26. Ordinary
+  unsupported detail pages were retained as partial category outcomes; Facebook
+  stopped at its first login redirect. No overall successful scan was invented.
+- Tightened search readiness to await actual category-scoped listing anchors,
+  rather than an unrelated sponsored card before results hydrate. A focused live
+  computer fetch then discovered 53 fixed-price links and verified two bounded
+  computer listings with canonical `/computers/` URLs. Category-path and duplicate
+  tests prevent unrelated ads becoming falsely categorised observations.
+- Full engine suite: 54 passed; after the readiness correction, all nine collector
+  tests and Ruff passed. Frontend: 33 passed, build/lint/format checks passed and
+  the public Pages gate passed. Real expanded data rendered with all seven category
+  options, 19 book matches and working text search. Existing desktop/mobile/both-
+  theme coverage/filter screenshots are retained outside source; additional controls
+  screenshot `/tmp/opencode/live-expanded-filter-controls-390.png`.
+- FF-017 passes its bounded category-coverage acceptance. This is first-page
+  sampling, not every marketplace listing or a profitability guarantee. FF-003
+  remains false because permitted authenticated Facebook access/live parsing is
+  not established; FF-016 remains explicitly deferred.

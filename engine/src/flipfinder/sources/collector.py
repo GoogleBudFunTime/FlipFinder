@@ -211,13 +211,16 @@ def parse_trademe_dom(url: str, text: str, fields: dict, category: str) -> Listi
 async def collect_source(
     page: Page, marketplace: str
 ) -> tuple[list[Listing], list[CategoryReport]]:
-    selector = (
-        'a[href*="/listing/"]' if marketplace == "trademe" else 'a[href*="/marketplace/item/"]'
-    )
     result = []
     coverage = []
     seen = set()
     for category, seed in SEEDS[marketplace].items():
+        scope = "home-living" if category == "furniture" else CATEGORIES[category][0]
+        selector = (
+            f'a[href*="/marketplace/{scope}/"][href*="/listing/"]'
+            if marketplace == "trademe"
+            else 'a[href*="/marketplace/item/"]'
+        )
         discovered = visited = 0
         before = len(result)
         status = "success"
@@ -239,7 +242,6 @@ async def collect_source(
             )
             urls = list(dict.fromkeys(url.split("?")[0] for url in links))
             if marketplace == "trademe":
-                scope = "home-living" if category == "furniture" else CATEGORIES[category][0]
                 urls = [
                     url for url in urls if urlparse(url).path.startswith(f"/a/marketplace/{scope}/")
                 ]

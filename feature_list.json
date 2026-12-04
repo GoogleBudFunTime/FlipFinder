@@ -184,7 +184,7 @@
       "Test per-category budgets, deduplication, partial errors and immediate source-wide stop on login or access denial.",
       "Verify live Trade Me collection beyond cameras and show source/category coverage and listing categories on the site; keep unsupported Facebook access visibly blocked."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-018",
