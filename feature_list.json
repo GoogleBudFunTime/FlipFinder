@@ -85,7 +85,7 @@
       "Reject opportunities above full available upfront cash or single-item limits.",
       "Verify dynamic exposure and all preference changes recompute locally."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-009",

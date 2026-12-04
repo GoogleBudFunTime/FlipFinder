@@ -199,3 +199,20 @@
   Tests isolate every cost, unknown/nonzero delivery, confidence, saturation,
   slow/unknown selling time, work limits and location independence. FF-007 passes.
 - Next: user-specific cash/exposure preferences and the actionable discovery UI.
+
+## Session 10 — 2026-12-04 — FF-008 cash-safe allocation
+
+- Added local minimum net-profit/profit-day, maximum price and exposure limits.
+  Allocation uses full upfront costs, available cash separately from inventory at
+  cost and total bankroll, and deterministic score ordering for a cash-safe basket.
+- Ordinary exposure is capped at 10%; exceptional 20% requires 10 verified sales,
+  <=7-day selling time and >=25% expected net return. Lower user limits always win.
+  Basket calculations do not reserve money or make purchases.
+- Boundary-validated preferences persist locally; malformed storage is surfaced
+  without overwrite. Exposure arithmetic uses exact integer division.
+- Checks: 22 frontend tests, build and lint passed. Tests cover cash tied in
+  inventory, every preference, full-cost exposure and exceptional qualification.
+  Browser fixture changed a 1-item basket to zero by tightening exposure to 5%,
+  saved by keyboard and persisted on reload. Both themes at 1440×900, 390×844 and
+  320×844 had no overflow; `/tmp/opencode/ff008-*-*.png` inspected. Form control
+  styling corrected to reuse ledger tokens. FF-008 passes; next FF-009 actions.

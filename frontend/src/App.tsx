@@ -13,6 +13,7 @@ import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { Bankroll } from '@/components/Bankroll'
 import { Achievements } from '@/components/Achievements'
+import { Discovery } from '@/components/Discovery'
 import { loadDataset, type Dataset } from '@/lib/dataset'
 
 type Section = 'discover' | 'bankroll' | 'achievements'
@@ -194,6 +195,7 @@ export default function App() {
                   )}
                 </div>
               </section>
+              {dataset && !error && <Discovery dataset={dataset} />}
               <div className="principle">
                 <CircleHelp size={18} />
                 <p>
