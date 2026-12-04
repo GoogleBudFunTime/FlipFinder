@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowUpRight,
   CircleHelp,
   ListFilter,
   Moon,
@@ -14,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Bankroll } from '@/components/Bankroll'
 import { Achievements } from '@/components/Achievements'
 import { Discovery } from '@/components/Discovery'
+import { FlipLogo } from '@/components/FlipLogo'
 import { loadDataset, type Dataset } from '@/lib/dataset'
 
 type Section = 'discover' | 'bankroll' | 'achievements'
@@ -69,7 +69,7 @@ export default function App() {
           aria-label="FlipFinder home"
         >
           <span className="brand-icon">
-            <ArrowUpRight size={22} />
+            <FlipLogo size={22} />
           </span>
           FlipFinder<span className="beta">EARLY ACCESS</span>
         </a>
