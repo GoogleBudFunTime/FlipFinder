@@ -240,3 +240,24 @@
   subsequent implementation uses main, except investigative discovery work.
 - Next: FF-005 deduplication/freshness and FF-013 ageing; live collection/hosted
   proof and deferred authentication retain explicit blockers.
+
+## Session 12 — 2026-12-04 — FF-005 identity and availability on main
+
+- Latest source-ID observations handle changed prices and availability. Explicit
+  evidence-backed cross-post identity plus matching specifications groups one
+  physical item; similar-but-distinct items remain separate. All URLs are aliases.
+- Removed verified unavailable asks from public opportunities; unknown availability
+  is non-recommendable. Browser freshness independently expires seven-day candidate
+  and 30-day comparable evidence, including future-date rejection. Per-source
+  partial/imported status is visible without asserting live success.
+- Bought/dismissed alias suppression stays private and user-specific; existing
+  review/restore and backups apply. Documented input fields and assumptions in
+  `docs/availability.md`. Tests cover source revisions, cross-posts, differences,
+  unavailable publication, freshness and separate local ledgers.
+- Checks: focused Python tests and 26 frontend tests, build and lint; FF-005 passes
+  for the authorised-data path. Live adapters remain separately unverified.
+- Browser source-status copy checked in both themes at 1440×900, 390×844 and
+  320×844 with no overflow; `/tmp/opencode/ff005-*-*.png` screenshots captured
+  and mobile dark inspected.
+- Owner prioritised working collection Actions and site-visible fetching status;
+  next complete that integration and exercise permitted public sources.

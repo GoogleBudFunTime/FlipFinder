@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Dataset } from './dataset'
 import { ledgerTotals, type Ledger } from './ledger'
+import { isFreshEvidence, canonicalListingUrl } from './evidence'
 
 const cents = z.number().int().nonnegative().safe()
 export const preferencesSchema = z.strictObject({
@@ -26,6 +27,12 @@ export function allocation(
 ) {
   const totals = ledgerTotals(ledger)
   let remaining = totals.cash
+  const suppressed = new Set([
+    ...ledger.transactions.flatMap((x) =>
+      x.kind === 'purchase' && x.url ? [canonicalListingUrl(x.url)] : [],
+    ),
+    ...ledger.dismissed.map((x) => canonicalListingUrl(x.url)),
+  ])
   const candidates = dataset.rankings
     .flatMap((rank) => {
       const item = dataset.listings.find(
@@ -40,6 +47,9 @@ export function allocation(
       if (
         !item ||
         !valuation ||
+        item.availability !== 'active' ||
+        !isFreshEvidence(item.observed_on, 7) ||
+        !isFreshEvidence(valuation.evidence_as_of, 30) ||
         rank.score_cents === null ||
         rank.score_cents <= 0 ||
         rank.net_profit_cents === null ||
@@ -53,10 +63,9 @@ export function allocation(
         (valuation.selling_days ?? Infinity) <= 7 &&
         rank.net_profit_cents >= rank.upfront_cents / 4
       if (
-        ledger.transactions.some(
-          (entry) => entry.kind === 'purchase' && entry.url === item.url,
-        ) ||
-        ledger.dismissed.some((entry) => entry.url === item.url)
+        [item.url, ...item.aliases].some((url) =>
+          suppressed.has(canonicalListingUrl(url)),
+        )
       )
         return []
       const exposurePercent = Math.min(

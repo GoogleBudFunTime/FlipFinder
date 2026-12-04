@@ -30,6 +30,8 @@ const dataset = datasetSchema.parse({
       id: 'a',
       marketplace: 'trademe',
       title: 'Camera',
+      availability: 'active',
+      observed_on: new Date().toISOString().slice(0, 10),
       url: 'https://www.trademe.co.nz/a/listing/1',
       price_cents: 5000,
       delivery_cents: 1000,
@@ -46,7 +48,7 @@ const dataset = datasetSchema.parse({
       outliers_removed: 0,
       confidence: 'medium',
       reason: 'Fixture',
-      evidence_as_of: '2026-12-04',
+      evidence_as_of: new Date().toISOString().slice(0, 10),
       selling_days: 5,
     },
   ],
@@ -64,6 +66,45 @@ const dataset = datasetSchema.parse({
   ],
 })
 describe('cash-safe allocation', () => {
+  it('rejects unavailable, unknown, stale and future evidence and suppresses cross-post aliases privately', () => {
+    for (const change of [
+      { availability: 'unavailable' },
+      { availability: 'unknown' },
+      { observed_on: '2000-01-01' },
+      { observed_on: '2999-01-01' },
+    ]) {
+      const changed = datasetSchema.parse({
+        ...dataset,
+        listings: [{ ...dataset.listings[0], ...change }],
+      })
+      expect(
+        allocation(changed, ledger, defaultPreferences).candidates,
+      ).toHaveLength(0)
+    }
+    const changed = structuredClone(dataset)
+    changed.listings[0].aliases = [
+      'https://www.facebook.com/marketplace/item/shared',
+    ]
+    const personal = parseLedger({
+      ...ledger,
+      dismissed: [
+        {
+          url: 'https://facebook.com/marketplace/item/shared/?tracking=1',
+          title: 'Private dismissal',
+        },
+      ],
+    })
+    expect(
+      allocation(changed, personal, defaultPreferences).candidates,
+    ).toHaveLength(0)
+    expect(
+      allocation(changed, ledger, defaultPreferences).candidates,
+    ).toHaveLength(1)
+    changed.valuations[0].evidence_as_of = '2000-01-01'
+    expect(
+      allocation(changed, ledger, defaultPreferences).candidates,
+    ).toHaveLength(0)
+  })
   it('uses full upfront cash independently of inventory and bankroll', () => {
     expect(
       allocation(dataset, ledger, defaultPreferences).candidates,

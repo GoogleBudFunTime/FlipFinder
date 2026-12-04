@@ -1,5 +1,6 @@
 from datetime import date
 
+from flipfinder.deduplication import group_listings
 from flipfinder.models import Listing
 
 PRACTICAL_CATEGORIES = {
@@ -49,15 +50,17 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
     if not eligible(item):
         return result
     matched = {}
-    for other in observations:
+    for other, _ in group_listings(observations):
         if (
             (other.marketplace, other.id) == (item.marketplace, item.id)
+            or (item.cross_post_id is not None and item.cross_post_id == other.cross_post_id)
             or not eligible(other)
             or other.model.strip().casefold() != item.model.strip().casefold()
             or other.condition != item.condition
             or other.category != item.category
             or other.specifications != item.specifications
             or other.observed_on is None
+            or (other.evidence_kind == "asking" and other.availability != "active")
             or not 0 <= (today - other.observed_on).days <= 30
         ):
             continue

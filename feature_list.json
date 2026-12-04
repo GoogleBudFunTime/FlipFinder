@@ -52,7 +52,7 @@
       "Verify dismissal review/restore and bought suppression remain user-specific.",
       "Verify unavailable listing checks and stale/partial-source handling."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-006",

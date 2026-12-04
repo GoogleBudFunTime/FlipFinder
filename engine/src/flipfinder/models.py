@@ -15,6 +15,8 @@ class Listing(BaseModel):
     price_cents: int = Field(ge=0, le=9_007_199_254_740_991, strict=True)
     delivery_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
     location: str | None = None
+    cross_post_id: str | None = Field(default=None, min_length=1)
+    availability: Literal["active", "unavailable", "unknown"] = "unknown"
     model: str | None = None
     specifications: dict[str, str] = Field(default_factory=dict)
     condition: Literal["new", "good", "fair", "poor"] | None = None

@@ -25,6 +25,30 @@ const legacyDatasetSchema = z.object({
       price_cents: z.number().int().nonnegative(),
       delivery_cents: z.number().int().nonnegative().nullable(),
       location: z.string().nullable(),
+      availability: z
+        .enum(['active', 'unavailable', 'unknown'])
+        .default('unknown'),
+      aliases: z
+        .array(
+          z
+            .string()
+            .url()
+            .refine((value) => {
+              const url = new URL(value)
+              return (
+                url.protocol === 'https:' &&
+                !url.username &&
+                !url.password &&
+                [
+                  'facebook.com',
+                  'www.facebook.com',
+                  'trademe.co.nz',
+                  'www.trademe.co.nz',
+                ].includes(url.hostname)
+              )
+            }),
+        )
+        .default([]),
       model: z.string().nullable().optional(),
       specifications: z.record(z.string(), z.string()).optional(),
       condition: z.string().nullable().optional(),
@@ -81,11 +105,18 @@ export const datasetSchema = z.union([
     schema_version: z.literal(2),
     valuations: z.array(valuationSchema),
     rankings: z.array(rankingSchema).default([]),
+    source_health: z
+      .object({
+        facebook: z.enum(['imported', 'not_imported']),
+        trademe: z.enum(['imported', 'not_imported']),
+      })
+      .optional(),
   }),
   legacyDatasetSchema.transform((value) => ({
     ...value,
     valuations: [],
     rankings: [],
+    source_health: undefined,
   })),
 ])
 

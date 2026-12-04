@@ -11,6 +11,7 @@ def candidate(**changes):
     return Listing.model_validate(
         dict(
             id="target",
+            availability="active",
             marketplace="trademe",
             title="Functional camera",
             url="https://www.trademe.co.nz/a/listing/1",

@@ -15,6 +15,9 @@ def rank_listing(item: Listing, valuation: dict, today: date) -> dict:
         "reason": "Insufficient valuation or sale-time evidence.",
     }
     days = valuation["selling_days"]
+    if item.availability != "active":
+        result["reason"] = "Listing is unavailable or availability is unverified."
+        return result
     if valuation["resale_cents"] is None or days is None:
         return result
     if item.observed_on is None or not 0 <= (today - item.observed_on).days <= 7:

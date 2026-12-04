@@ -95,6 +95,13 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
         aria-labelledby="allocation-title"
       >
         <h2 id="allocation-title">Your cash-safe limits</h2>
+        <p role="status">
+          Source coverage: Facebook{' '}
+          {dataset.source_health?.facebook ?? 'unknown'}; Trade Me{' '}
+          {dataset.source_health?.trademe ?? 'unknown'}. Imports are partial
+          evidence, not live scans. Unavailable, unknown-availability and stale
+          listings are excluded; nothing is inferred from a missing source.
+        </p>
         <p>
           Cash {money(result.totals.cash)} · inventory at cost{' '}
           {money(result.totals.inventoryCapital)} · bankroll{' '}

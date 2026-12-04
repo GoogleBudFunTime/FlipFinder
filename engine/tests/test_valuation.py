@@ -11,6 +11,7 @@ def listing(identity="target", **changes):
     return Listing.model_validate(
         dict(
             id=identity,
+            availability="active",
             marketplace="trademe",
             title="Camera",
             url=f"https://www.trademe.co.nz/a/listing/{identity}",
