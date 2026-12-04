@@ -583,3 +583,34 @@
   targeted Prettier checks. All eight new entries remain false.
 - Next: implement FF-019's visible listing summary, then verify live evidence
   collection and dependent valuation/ranking work against the new acceptance.
+
+## Session 26 — 2026-12-04 — FF-019 visible listing economics
+
+- Added one shared financial summary to fetched listings and cash-eligible
+  opportunities: purchase, expected resale, full-cost net profit, selling days and
+  prominent net profit/day. Desktop places it beside identity; mobile stacks it
+  below. Existing costs, actions and keyboard evidence disclosures remain usable.
+- Joined published estimates by both source and listing ID. Comparable sale/asking
+  counts, confidence, evidence date and valuation rationale are visible without
+  expanding details. Fetched observations are explicitly separate from personalised
+  recommendations. No new resale, cost or sale-duration estimates are invented.
+- Unknown metrics explain absent valuation, missing costs or sale durations.
+  Seven-day listing and 30-day comparable limits reject expired/future evidence;
+  blocked, partial and errored sources cannot present current actionable estimates.
+  Evidenced zero prices and negative profit remain numeric rather than unknown.
+- Checks: all 36 frontend tests passed; after correcting a test-only union-array
+  typing issue, production build, ESLint and three focused component tests passed.
+  Tests cover source-ID collisions, visible evidence/losses, missing evidence/costs,
+  zero, freshness/source failures and input immutability. Formatting checked.
+- Browser `/`: verified pointer search/reset and keyboard disclosures/retry; long
+  titles, losses, unknowns, opportunity summaries, delayed loading, empty data,
+  injected 503 and recovery at 1440x900, 390x844 and 320x844 in both themes. No
+  horizontal overflow; private ledger stayed byte-identical. Screenshots:
+  `/tmp/opencode/ff019-{width}-{theme}.png` and
+  `/tmp/opencode/ff019-{loss,unknown,opportunity,empty,loading,error}-{width}-{theme}.png`.
+  Inspected desktop light, mobile dark and 320px unknown panels. Restored the actual
+  local dataset after fixtures; no console errors on the restored page.
+- FF-019 passes. Saved the owner's existing roadmap in its own documentation commit.
+  Next: FF-020 inventory projected economics and model-based evidence matching.
+  Live evidence quality remains tracked by FF-024; this UI feature does not prove
+  new live valuations or resolve Facebook/private-account blockers.

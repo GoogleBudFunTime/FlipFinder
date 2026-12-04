@@ -207,7 +207,7 @@
       "Show Unknown with a specific missing-evidence or cost reason when a metric cannot be calculated; never substitute zero, the candidate asking price or fabricated estimates, and keep non-actionable fetched listings distinguishable from recommendations.",
       "Reflow the summary below listing identity at 390px and 320px; verify long titles, losses, unknown values, keyboard disclosures, both themes and loading/error/empty/success states at 1440x900, 390x844 and 320px."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-020",
