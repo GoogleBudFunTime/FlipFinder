@@ -58,3 +58,22 @@
 - Next: FF-003 live collection needs the permitted URLs, access/session setup,
   rate limits and representative fixtures recorded as unresolved in the spec.
   FF-004 hosted refresh proof also needs authenticated GitHub API access.
+
+## Session 3 — 2026-12-04 — FF-010 local bankroll ledger
+
+- Implemented strict versioned integer-cent transactions, chronological replay,
+  cash limits, inventory at acquisition cost, realised profit and duplicate-sale
+  prevention. Deposits and withdrawals never become profit.
+- Accounting policy: purchase, inbound delivery, repairs/materials and other
+  acquisition expenses are capitalised until sale. Fees, outbound delivery and
+  other selling expenses reduce proceeds. No appreciation or write-offs implied.
+- Local writes validate the whole ledger before storage and preserve data on
+  validation/storage failure; changed-tab detection prevents stale overwrites.
+- Tests: 10 frontend tests passed (7 ledger edge-case tests), build and ESLint
+  passed. Browser completed deposit 300 / purchase 200 / sale 260 / fees 10,
+  yielding cash/bankroll 350 and profit 50; reload preserved it. Keyboard
+  insufficient-cash submission failed visibly; corrupt storage was not overwritten.
+- Browser sizes 1440×900, 390×844, 320×844, both themes, no horizontal overflow.
+  Inspected screenshots `/tmp/opencode/ff010-{1440,390,320}-{light,dark}.png`.
+- FF-010 acceptance passes. Backup/import and editing are next under FF-011;
+  live discovery remains blocked on the previously recorded collection setup.

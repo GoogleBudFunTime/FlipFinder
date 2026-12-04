@@ -107,7 +107,7 @@
       "Verify deposits/withdrawals are not profit; purchases retain inventory value.",
       "Test fees, delivery, repairs, other expenses, cash limits and duplicate actions."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-011",

@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest'
+import {
+  addTransaction,
+  emptyLedger,
+  ledgerTotals,
+  parseLedger,
+  parseMoney,
+  type Ledger,
+  type Transaction,
+} from './ledger'
+
+const deposit: Transaction = {
+  id: 'd',
+  date: '2026-12-01',
+  kind: 'deposit',
+  amount: 30000,
+}
+const purchase: Transaction = {
+  id: 'p',
+  date: '2026-12-02',
+  kind: 'purchase',
+  name: 'Camera',
+  price: 20000,
+  delivery: 0,
+  repairs: 0,
+  other: 0,
+}
+const sale: Transaction = {
+  id: 's',
+  date: '2026-12-03',
+  kind: 'sale',
+  purchaseId: 'p',
+  price: 26000,
+  fees: 1000,
+  delivery: 0,
+  other: 0,
+}
+function ledger(...transactions: Transaction[]): Ledger {
+  return transactions.reduce(addTransaction, emptyLedger)
+}
+
+describe('local ledger', () => {
+  it('preserves bankroll at purchase and realises the $NZ300 example once', () => {
+    expect(ledgerTotals(ledger(deposit, purchase))).toMatchObject({
+      cash: 10000,
+      inventoryCapital: 20000,
+      bankroll: 30000,
+      realisedProfit: 0,
+    })
+    expect(ledgerTotals(ledger(deposit, purchase, sale))).toMatchObject({
+      cash: 35000,
+      inventoryCapital: 0,
+      bankroll: 35000,
+      realisedProfit: 5000,
+    })
+    expect(() =>
+      ledger(deposit, purchase, sale, { ...sale, id: 's2' }),
+    ).toThrow('unsold purchase')
+  })
+  it('capitalises all acquisition costs and deducts each sale cost once', () => {
+    const bought = {
+      ...purchase,
+      price: 15000,
+      delivery: 500,
+      repairs: 300,
+      other: 200,
+    }
+    const sold = { ...sale, price: 20000, fees: 600, delivery: 400, other: 100 }
+    expect(ledgerTotals(ledger(deposit, bought, sold))).toMatchObject({
+      cash: 32900,
+      realisedProfit: 2900,
+      bankroll: 32900,
+    })
+  })
+  it('does not treat deposits or withdrawals as profit', () => {
+    expect(
+      ledgerTotals(
+        ledger(deposit, {
+          id: 'w',
+          date: '2026-12-04',
+          kind: 'withdrawal',
+          amount: 10000,
+        }),
+      ),
+    ).toMatchObject({
+      bankroll: 20000,
+      realisedProfit: 0,
+      deposits: 30000,
+      withdrawals: 10000,
+    })
+  })
+  it('rejects insufficient cash, duplicate actions and retroactive insolvency', () => {
+    expect(() => ledger(purchase)).toThrow('cash')
+    expect(() => ledger(deposit, deposit)).toThrow('already')
+    expect(() => ledger(deposit, { ...purchase, delivery: 11000 })).toThrow(
+      'cash',
+    )
+    expect(() => ledger(deposit, { ...purchase, date: '2026-11-30' })).toThrow(
+      'cash',
+    )
+    expect(() =>
+      ledger(deposit, {
+        id: 'w',
+        date: '2026-12-04',
+        kind: 'withdrawal',
+        amount: 30001,
+      }),
+    ).toThrow('cash')
+  })
+  it('supports losses and zero sales without inventing unrealised profit', () => {
+    expect(
+      ledgerTotals(
+        ledger(deposit, purchase, { ...sale, price: 0, fees: 1000 }),
+      ),
+    ).toMatchObject({ cash: 9000, realisedProfit: -21000, inventoryCapital: 0 })
+  })
+  it('validates imported/storage boundaries and safe integer arithmetic', () => {
+    for (const amount of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1])
+      expect(() =>
+        parseLedger({ version: 1, transactions: [{ ...deposit, amount }] }),
+      ).toThrow()
+    expect(() => parseLedger({ version: 2, transactions: [] })).toThrow()
+    expect(() =>
+      ledger(
+        { ...deposit, amount: Number.MAX_SAFE_INTEGER },
+        { ...deposit, id: 'd2' },
+      ),
+    ).toThrow('range')
+    expect(() =>
+      parseLedger({ ...emptyLedger, secret: 'unexpected' }),
+    ).toThrow()
+  })
+  it('parses exact decimal cents and rejects rounding and exponent notation', () => {
+    expect(parseMoney('19.99')).toBe(1999)
+    expect(parseMoney('0.1')).toBe(10)
+    for (const value of ['1.001', '-1', '1e3', '', 'NaN', '9007199254740992'])
+      expect(() => parseMoney(value)).toThrow()
+  })
+})

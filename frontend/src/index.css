@@ -362,6 +362,119 @@ footer {
   justify-content: space-between;
   gap: 16px;
 }
+.local-notice {
+  color: var(--muted-foreground);
+  max-width: 75ch;
+}
+.ledger-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 24px 0;
+}
+.ledger-totals > div {
+  background: var(--card);
+  padding: 20px;
+  min-width: 0;
+}
+.ledger-totals dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.ledger-totals dd {
+  margin: 8px 0 0;
+  font-size: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ledger-section {
+  padding: 24px;
+  margin-top: 20px;
+}
+.ledger-section h2 {
+  margin: 0 0 12px;
+}
+.ledger-section > p {
+  color: var(--muted-foreground);
+  max-width: 75ch;
+}
+.ledger label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.ledger input,
+.ledger select {
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.transaction-kind {
+  max-width: 340px;
+  margin: 24px 0 20px;
+}
+.ledger-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+  align-items: end;
+}
+.form-actions {
+  grid-column: 1 / -1;
+}
+.form-feedback {
+  border-left: 3px solid var(--foreground);
+  padding: 12px;
+  background: var(--muted);
+  overflow-wrap: anywhere;
+}
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.record-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.record-list li:last-child {
+  border-bottom: 0;
+}
+.record-list span {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .ledger-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ledger-section {
+    padding: 18px;
+  }
+}
+@media (max-width: 400px) {
+  .ledger-totals {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 1000px) {
   .workspace {
     grid-template-columns: 205px minmax(0, 1fr);

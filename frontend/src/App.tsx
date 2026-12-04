@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
+import { Bankroll } from '@/components/Bankroll'
 import { loadDataset, type Dataset } from '@/lib/dataset'
 
 type Section = 'discover' | 'bankroll' | 'achievements'
@@ -201,25 +202,18 @@ export default function App() {
                 </p>
               </div>
             </>
+          ) : section === 'bankroll' ? (
+            <Bankroll />
           ) : (
             <section className="opportunities">
               <div className="empty-state">
                 <span className="empty-icon">
-                  {section === 'bankroll' ? (
-                    <Wallet size={30} />
-                  ) : (
-                    <Trophy size={30} />
-                  )}
+                  <Trophy size={30} />
                 </span>
-                <h2>
-                  {section === 'bankroll'
-                    ? 'Your ledger starts with your first deposit.'
-                    : 'First Blood is waiting.'}
-                </h2>
+                <h2>First Blood is waiting.</h2>
                 <p>
-                  {section === 'bankroll'
-                    ? 'Bankroll tracking is next in development. Personal financial records will stay in this browser, with export and import backups.'
-                    : 'Achievements will unlock from completed flips. No invented progress, just the bargains you actually land.'}
+                  Achievements will unlock from completed flips. No invented
+                  progress, just the bargains you actually land.
                 </p>
                 <span className="outline-label">
                   Planned feature · not yet available
