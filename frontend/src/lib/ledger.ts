@@ -66,6 +66,14 @@ const estimateSchema = z
   )
 const purchaseSchema = purchaseV3Schema.extend({
   estimate: estimateSchema.optional(),
+  evidenceIdentity: z
+    .strictObject({
+      model: z.string().trim().min(1).max(300),
+      category: z.string().trim().min(1).max(100),
+      condition: z.enum(['new', 'good', 'fair']),
+      specifications: z.record(z.string(), z.string()),
+    })
+    .optional(),
 })
 export const transactionSchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -127,7 +135,7 @@ const ledgerV2Schema = z.strictObject({
   ),
 })
 export const ledgerSchema = z.strictObject({
-  version: z.literal(5),
+  version: z.literal(6),
   transactions: z.array(transactionSchema),
   dismissed: z.array(
     z.strictObject({ url: metadata.url.unwrap(), title: z.string().min(1) }),
@@ -137,7 +145,7 @@ export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
 export const emptyLedger: Ledger = {
-  version: 5,
+  version: 6,
   transactions: [],
   dismissed: [],
 }
@@ -286,16 +294,19 @@ export function parseLedger(value: unknown): Ledger {
     .omit({ dismissed: true })
     .extend({ version: z.literal(4) })
     .safeParse(value)
+  const v5 = ledgerSchema.extend({ version: z.literal(5) }).safeParse(value)
   const ledger = ledgerSchema.parse(
     legacy.success
-      ? { ...legacy.data, version: 5, dismissed: [] }
+      ? { ...legacy.data, version: 6, dismissed: [] }
       : previous.success
-        ? { ...previous.data, version: 5, dismissed: [] }
+        ? { ...previous.data, version: 6, dismissed: [] }
         : v3.success
-          ? { ...v3.data, version: 5, dismissed: [] }
+          ? { ...v3.data, version: 6, dismissed: [] }
           : v4.success
-            ? { ...v4.data, version: 5, dismissed: [] }
-            : value,
+            ? { ...v4.data, version: 6, dismissed: [] }
+            : v5.success
+              ? { ...v5.data, version: 6 }
+              : value,
   )
   ledgerTotals(ledger)
   return ledger

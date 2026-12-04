@@ -220,7 +220,7 @@
       "Test missing baselines, stale or insufficient evidence, overdue items, same-day purchases, losses and cost corrections; unknown remaining time stays unknown, projected gains never change cash/bankroll/realised profit, and sold items leave inventory.",
       "Verify desktop, 390px and 320px layouts in both themes and backup/import compatibility without rewriting existing personal records."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-022",

@@ -614,3 +614,27 @@
   Next: FF-020 inventory projected economics and model-based evidence matching.
   Live evidence quality remains tracked by FF-024; this UI feature does not prove
   new live valuations or resolve Facebook/private-account blockers.
+
+## Session 27 — 2026-12-04 — FF-020 inventory projected economics
+
+- Inventory now separates actual purchase/all-in cost, frozen original resale/net
+  profit/holding days/profit-day and current advisory resale/net profit/profit-day.
+  Labels explain elapsed, remaining and projected total holding days. Current
+  profit/day includes elapsed days; unknown remaining evidence remains unknown.
+- Version 6 local backups add optional exact comparable identity, captured on Bought
+  or explicitly editable on purchases. Versions 1–5 migrate in memory; reads and
+  evidence refresh never rewrite stored records. Frozen estimates remain immutable.
+  Exact model/category/condition/specification matching finds public valuations after
+  the original listing disappears; matching never uploads personal records. Lowest
+  eligible matched valuation wins deterministically, preserving advisory discounts.
+- Verified 38 frontend tests, build, lint, Prettier and diff checks. Added same-day,
+  overdue denominator, loss, corrected cost, missing time, disappeared original,
+  specification mismatch, private immutability and backup round-trip/migration checks.
+  Existing stale/failed evidence, missing baseline and sold-item tests pass.
+- Browser `/` → Bankroll & Flip Log: all six combinations of 1440x900, 390x844 and
+  320x844 with light/dark themes; no horizontal overflow, keyboard refresh, missing
+  baseline and independent model match verified. $NZ32 / 20 total days = $NZ1.60/day,
+  original $NZ8/day preserved. Stored ledger remained byte-identical. Screenshots
+  `/tmp/opencode/ff020-{width}-{theme}.png`; inspected desktop light and 320px dark.
+- FF-020 passes. Next FF-022 evidence-based category qualification; live valuation
+  coverage remains limited by public identity/condition/evidence availability.
