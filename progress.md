@@ -679,3 +679,33 @@
 - Verification: typecheck, ESLint, Prettier, build and all **33** frontend tests
   passed. The favicon was rendered at 256px and 32px and the glyph stays legible.
   Browser screenshots at 1440×900, 390×844 and 320px were not taken in this session.
+
+## Session 30 — 2026-12-04 — FF-027 five objective achievements
+
+- Added Jack of All Trades, Console Yourself, Power Trip, Back in the Bank and
+  Five for Five with exact rules, progress and first qualifying dates. Preserved
+  all nine existing IDs. Full actual acquisition/selling costs determine profit;
+  break-even/loss resets the consecutive-sale streak, same-day ties use recorded
+  order, and later losses do not erase an already earned milestone. Corrections
+  and replacement/import still recalculate and can revoke it.
+- Purchase categories now cover eleven practical groups; breadth requires explicit
+  functional-goods confirmation and excludes Other/unknown. No title inference or
+  retroactive functionality assumption. Public confirmed qualification can populate
+  new purchases; manual purchases/edits use labelled category and confirmation.
+- Local backup version 7 migrates versions 1–6, retaining records and frozen
+  estimates, without assigning missing category/functionality evidence. Kept the
+  stable browser storage key; updated backup copy. Older app versions cannot read
+  version-7 exports, so use the current reader when restoring these backups.
+- Checks: 40 tests passed initially; the new all-in boundary fixture needed enough
+  deposited cash before its $NZ500.01 acquisition total. Corrected the fixture;
+  all six achievement tests pass, production build and lint pass. Coverage includes
+  exact $NZ100/seven-day boundaries, costs, missing legacy categories, repeat
+  evaluation, stable same-day ordering, resets, corrections and backup round trips.
+- Browser verified all fourteen unlocked/locked states, keyboard navigation and
+  functionality confirmation, actual tools purchase persistence, and all six
+  1440x900/390x844/320x844 light/dark layouts without overflow. Reused the existing
+  compact checkbox layout after visual inspection. Screenshots
+  `/tmp/opencode/ff027-{achievements,category}-{width}-{theme}.png` and locked
+  `/tmp/opencode/ff027-locked-320.png`; inspected desktop milestones and mobile form.
+  Browser-only test records cleared. FF-027 passes. Next FF-026 allocation, with
+  FF-023–025 live/hosted dependencies still recorded as unfinished.

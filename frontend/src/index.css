@@ -568,7 +568,7 @@ footer {
   padding-inline: 8px;
   font-weight: 600;
 }
-.estimate-fields .estimate-toggle {
+.ledger-form .estimate-toggle {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;

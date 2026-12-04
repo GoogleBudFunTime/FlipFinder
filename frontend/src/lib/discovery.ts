@@ -6,6 +6,7 @@ import {
   ledgerTotals,
   type Ledger,
   type Purchase,
+  purchaseCategorySchema,
 } from './ledger'
 export type Opportunity = ReturnType<typeof allocation>['candidates'][number]
 export type Sort =
@@ -76,12 +77,23 @@ export function confirmPurchase(
   )
     throw new Error('This listing is already recorded as bought.')
   const item = candidate.item
+  const category = purchaseCategorySchema.safeParse(
+    item.category === 'cameras'
+      ? 'camera'
+      : item.category === 'bicycles'
+        ? 'bicycle'
+        : item.category,
+  )
   const transaction: Purchase = {
     id: crypto.randomUUID(),
     kind: 'purchase',
     name: item.title,
     url: item.url,
     platform: item.marketplace,
+    ...(category.success ? { category: category.data } : {}),
+    ...(candidate.valuation.category_qualified === true
+      ? { functional: true }
+      : {}),
     ...(item.model &&
     item.category &&
     (item.condition === 'new' ||

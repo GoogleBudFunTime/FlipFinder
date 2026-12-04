@@ -64,7 +64,23 @@ const estimateSchema = z
       ),
     'Estimated net profit exceeds safe integer cents.',
   )
+export const purchaseCategorySchema = z.enum([
+  'camera',
+  'bicycle',
+  'electronics',
+  'computers',
+  'gaming',
+  'furniture',
+  'appliances',
+  'tools',
+  'sports',
+  'garden',
+  'musical_equipment',
+  'other',
+])
 const purchaseSchema = purchaseV3Schema.extend({
+  category: purchaseCategorySchema.optional(),
+  functional: z.boolean().optional(),
   estimate: estimateSchema.optional(),
   evidenceIdentity: z
     .strictObject({
@@ -135,7 +151,7 @@ const ledgerV2Schema = z.strictObject({
   ),
 })
 export const ledgerSchema = z.strictObject({
-  version: z.literal(6),
+  version: z.literal(7),
   transactions: z.array(transactionSchema),
   dismissed: z.array(
     z.strictObject({ url: metadata.url.unwrap(), title: z.string().min(1) }),
@@ -145,7 +161,7 @@ export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
 export const emptyLedger: Ledger = {
-  version: 6,
+  version: 7,
   transactions: [],
   dismissed: [],
 }
@@ -295,18 +311,21 @@ export function parseLedger(value: unknown): Ledger {
     .extend({ version: z.literal(4) })
     .safeParse(value)
   const v5 = ledgerSchema.extend({ version: z.literal(5) }).safeParse(value)
+  const v6 = ledgerSchema.extend({ version: z.literal(6) }).safeParse(value)
   const ledger = ledgerSchema.parse(
     legacy.success
-      ? { ...legacy.data, version: 6, dismissed: [] }
+      ? { ...legacy.data, version: 7, dismissed: [] }
       : previous.success
-        ? { ...previous.data, version: 6, dismissed: [] }
+        ? { ...previous.data, version: 7, dismissed: [] }
         : v3.success
-          ? { ...v3.data, version: 6, dismissed: [] }
+          ? { ...v3.data, version: 7, dismissed: [] }
           : v4.success
-            ? { ...v4.data, version: 6, dismissed: [] }
+            ? { ...v4.data, version: 7, dismissed: [] }
             : v5.success
-              ? { ...v5.data, version: 6 }
-              : value,
+              ? { ...v5.data, version: 7 }
+              : v6.success
+                ? { ...v6.data, version: 7 }
+                : value,
   )
   ledgerTotals(ledger)
   return ledger

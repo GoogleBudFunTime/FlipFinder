@@ -299,6 +299,6 @@
       "Show exact thresholds, locked/unlocked text, progress and first qualifying date; derive every unlock from actual full-cost realised ledger outcomes, never expected profits, deposits, asking prices or repeated evaluation.",
       "Test boundary values, missing legacy categories, losses, break-even sales, same-day chronology, repeat evaluation, ledger edits and backup/import; preserve existing nine achievement IDs and documented correction/revocation behaviour."
     ],
-    "passes": false
+    "passes": true
   }
 ]

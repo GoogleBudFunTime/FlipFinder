@@ -55,6 +55,36 @@ export const milestones = [
     rule: 'Reach $NZ1,500 bankroll and $NZ1,000 cumulative realised profit together. Deposits alone cannot qualify.',
     target: 100,
   },
+  {
+    id: 'breadth',
+    name: 'Jack of All Trades',
+    rule: 'Complete profitable flips in 5 distinct explicitly recorded functional practical-goods categories. Other/unknown categories do not count.',
+    target: 5,
+  },
+  {
+    id: 'gaming',
+    name: 'Console Yourself',
+    rule: 'Complete 3 profitable flips explicitly categorised Gaming equipment.',
+    target: 3,
+  },
+  {
+    id: 'tools',
+    name: 'Power Trip',
+    rule: 'Complete 3 profitable flips explicitly categorised Tools / power tools.',
+    target: 3,
+  },
+  {
+    id: 'recycling',
+    name: 'Back in the Bank',
+    rule: 'Complete 5 profitable flips held for 7 calendar days or less, each costing at most $NZ100 all-in.',
+    target: 5,
+  },
+  {
+    id: 'streak',
+    name: 'Five for Five',
+    rule: 'Complete 5 consecutive profitable flips in sale-date order. Break-even or loss resets the streak; same-day sales use recorded order.',
+    target: 5,
+  },
 ] as const
 
 export function achievements(ledger: Ledger) {
@@ -72,7 +102,13 @@ export function achievements(ledger: Ledger) {
     cleaning: 0,
     bargain: 0,
     bankroll: 0,
+    breadth: 0,
+    gaming: 0,
+    tools: 0,
+    recycling: 0,
+    streak: 0,
   }
+  const categories = new Set<string>()
   const result = milestones.map((milestone) => ({
     ...milestone,
     progress: 0,
@@ -82,10 +118,21 @@ export function achievements(ledger: Ledger) {
     const item = completed.get(entry.id)
     if (item) {
       values.count++
+      values.streak = item.profit > 0 ? values.streak + 1 : 0
       if (item.profit > 0) {
         values.first++
         if (item.purchase.category === 'camera') values.camera++
         if (item.purchase.category === 'bicycle') values.bicycle++
+        if (item.purchase.category === 'gaming') values.gaming++
+        if (item.purchase.category === 'tools') values.tools++
+        if (
+          item.purchase.functional === true &&
+          item.purchase.category &&
+          item.purchase.category !== 'other'
+        ) {
+          categories.add(item.purchase.category)
+          values.breadth = categories.size
+        }
         if (item.days <= 3) values.speed++
         if (
           item.purchase.preparation === 'cleaning' &&
@@ -95,6 +142,7 @@ export function achievements(ledger: Ledger) {
         )
           values.cleaning++
         const cost = purchaseCost(item.purchase)
+        if (item.days <= 7 && cost <= 10000) values.recycling++
         if (cost <= 2000 && item.profit >= 5000 && item.profit >= cost)
           values.bargain++
       }

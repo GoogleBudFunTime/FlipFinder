@@ -14,6 +14,7 @@ import {
   parseLedger,
   parseMoney,
   purchaseCost,
+  purchaseCategorySchema,
   type Ledger,
   type Transaction,
 } from '@/lib/ledger'
@@ -140,12 +141,8 @@ export function Bankroll({
                       },
                     }
                   : {}),
-                category:
-                  text('category') === 'camera'
-                    ? 'camera'
-                    : text('category') === 'bicycle'
-                      ? 'bicycle'
-                      : 'other',
+                category: purchaseCategorySchema.parse(text('category')),
+                functional: data.get('functional') === 'on',
                 preparation:
                   text('preparation') === 'cleaning' ? 'cleaning' : 'none',
                 ...(text('workMinutes')
@@ -213,7 +210,7 @@ export function Bankroll({
         <p>
           Exports contain your personal financial records. Store them privately.
           Imports replace this browser’s ledger only after full validation and
-          confirmation. Version 1–4 backups migrate to version 5; unknown
+          confirmation. Version 1–6 backups migrate to version 7; unknown
           versions are rejected.
         </p>
         <div className="backup-actions">
@@ -502,7 +499,30 @@ export function Bankroll({
                       <option value="other">Other / not recorded</option>
                       <option value="camera">Camera</option>
                       <option value="bicycle">Bicycle</option>
+                      <option value="electronics">Electronics</option>
+                      <option value="computers">Computer equipment</option>
+                      <option value="gaming">Gaming equipment</option>
+                      <option value="furniture">Furniture</option>
+                      <option value="appliances">Household appliances</option>
+                      <option value="tools">Tools / power tools</option>
+                      <option value="sports">Sporting equipment</option>
+                      <option value="garden">Garden equipment</option>
+                      <option value="musical_equipment">
+                        Musical equipment
+                      </option>
                     </select>
+                  </label>
+                  <label className="estimate-toggle">
+                    <input
+                      name="functional"
+                      type="checkbox"
+                      defaultChecked={
+                        editing?.kind === 'purchase' &&
+                        editing.functional === true
+                      }
+                    />
+                    Confirmed functional practical goods (not art, decor,
+                    speculative collectibles or specialist-authentication goods)
                   </label>
                   <label>
                     Preparation
