@@ -73,6 +73,16 @@ class Listing(BaseModel):
         return values
 
 
+class CategoryReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: str
+    status: Literal["success", "partial", "blocked", "error"]
+    discovered: int = Field(ge=0)
+    visited: int = Field(ge=0)
+    count: int = Field(ge=0)
+    message: str
+
+
 class SourceReport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     marketplace: Literal["facebook", "trademe"]
@@ -81,6 +91,7 @@ class SourceReport(BaseModel):
     last_success_at: str | None = None
     count: int = Field(ge=0)
     message: str
+    coverage: list[CategoryReport] = Field(default_factory=list)
 
 
 class CollectionResult(BaseModel):

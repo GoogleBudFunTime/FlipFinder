@@ -174,5 +174,27 @@
       "Never present browser-local profiles as authenticated private accounts."
     ],
     "passes": false
+  },
+  {
+    "id": "FF-017",
+    "category": "collection",
+    "description": "Bounded multi-category discovery covers practical electronics, computers, gaming, clothing, toys, books and furniture with transparent per-category coverage and evidence-based profitability.",
+    "steps": [
+      "Configure documented public seeds across the requested categories and capture category identity without claiming exhaustive marketplace coverage.",
+      "Test per-category budgets, deduplication, partial errors and immediate source-wide stop on login or access denial.",
+      "Verify live Trade Me collection beyond cameras and show source/category coverage and listing categories on the site; keep unsupported Facebook access visibly blocked."
+    ],
+    "passes": false
+  },
+  {
+    "id": "FF-018",
+    "category": "frontend",
+    "description": "The client fetched-listings list supports accessible local search, filters and sorting independently of recommendation eligibility.",
+    "steps": [
+      "Search listing text and filter by source, category, price, availability and freshness without altering published data or private finances.",
+      "Verify filter intersections, counts, reset, sorting and no-match feedback with representative mixed-category data.",
+      "Exercise pointer and keyboard interactions in both themes at desktop, 390px and 320px widths without overflow."
+    ],
+    "passes": false
   }
 ]

@@ -15,6 +15,9 @@ PRACTICAL_CATEGORIES = {
     "sports",
     "garden",
     "musical_equipment",
+    "clothing",
+    "toys",
+    "books",
 }
 
 

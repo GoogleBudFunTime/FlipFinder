@@ -16,9 +16,11 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
     >
       <h2 id="fetch-title">Marketplace fetching</h2>
       <p>
-        Daily GitHub Actions fetch at 17:17 UTC. The current bounded sample
-        checks up to six public camera listings per source. Coverage and access
-        outcomes are shown below.
+        Daily GitHub Actions fetch at 17:17 UTC across electronics, computers,
+        gaming, clothing, toys, books and furniture. Each category checks its
+        first public results page, up to 40 fixed-price listings. Coverage and
+        access outcomes are shown below; these are source observations, not
+        guaranteed profits.
       </p>
       <div className="form-actions">
         <a
@@ -87,6 +89,30 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
                           )
                         : 'not yet available'}
                     </p>
+                    {report.coverage.length > 0 && (
+                      <details>
+                        <summary>
+                          Category coverage · {report.coverage.length} attempted
+                        </summary>
+                        <ul className="record-list">
+                          {report.coverage.map((coverage) => (
+                            <li key={coverage.category}>
+                              <div>
+                                <strong>
+                                  {coverage.category} · {coverage.status}
+                                </strong>
+                                <p>
+                                  {coverage.discovered} fixed-price links
+                                  discovered · {coverage.visited} detail pages
+                                  visited · {coverage.count} verified listings
+                                </p>
+                                <p>{coverage.message}</p>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </>
                 )}
               </div>
@@ -112,6 +138,7 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
                 <h4>{item.title}</h4>
                 <p>
                   {sourceName[item.marketplace]} ·{' '}
+                  {item.category ?? 'Uncategorised'} ·{' '}
                   {item.location ?? 'Location unknown'} ·{' '}
                   {money(item.price_cents)}
                 </p>

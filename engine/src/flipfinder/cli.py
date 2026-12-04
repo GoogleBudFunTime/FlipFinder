@@ -41,6 +41,12 @@ def main() -> None:
             f"{report['count']} verified listings. {report['message']}"
         )
         print(line)
+        for coverage in report.get("coverage", []):
+            print(
+                f"  {coverage['category']}: {coverage['status']}; "
+                f"{coverage['visited']} visited, {coverage['count']} verified. "
+                f"{coverage['message']}"
+            )
         if report["status"] != "success" and os.environ.get("GITHUB_ACTIONS") == "true":
             print(f"::warning title=Marketplace collection::{line}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -51,6 +57,13 @@ def main() -> None:
                     f"- **{r['marketplace']}**: {r['status']}; "
                     f"{r['count']} listings. {r['message']}"
                     for r in result["source_reports"]
+                )
+                + "\n\n### Category coverage\n\n"
+                + "\n".join(
+                    f"- {r['marketplace']} / {c['category']}: **{c['status']}**; "
+                    f"{c['visited']} visited, {c['count']} verified. {c['message']}"
+                    for r in result["source_reports"]
+                    for c in r.get("coverage", [])
                 )
                 + "\n\nOnly complete successful collection of both configured sources "
                 "advances the overall scan timestamp.\n"

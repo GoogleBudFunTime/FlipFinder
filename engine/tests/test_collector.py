@@ -3,8 +3,10 @@ import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from flipfinder import cli
 from flipfinder.models import CollectionResult, SourceReport
 from flipfinder.pipeline import publish
+from flipfinder.sources import collector
 from flipfinder.sources.collector import AccessBlocked, check_access, navigate, parse_product
 
 
@@ -70,6 +72,128 @@ def test_denial_stops_without_followup_navigation():
     ]:
         with pytest.raises(AccessBlocked):
             check_access(status, url, text)
+
+
+def test_category_budgets_identity_and_deduplication(monkeypatch):
+    page = MagicMock()
+    page.locator.return_value.first.wait_for = AsyncMock()
+    page.locator.return_value.count = AsyncMock(return_value=0)
+    page.locator.return_value.all_text_contents = AsyncMock(return_value=[json.dumps(product())])
+
+    async def go(page, url):
+        page.url = url
+        return ""
+
+    async def links(*args):
+        index = list(collector.SEEDS["trademe"].values()).index(page.url)
+        category = list(collector.CATEGORIES)[index]
+        slug = "home-living" if category == "furniture" else collector.CATEGORIES[category][0]
+        urls = [
+            f"https://www.trademe.co.nz/a/marketplace/{slug}/listing/{index * 10 + i}"
+            for i in range(1, 4)
+        ]
+        return urls + [urls[0], "https://www.trademe.co.nz/a/marketplace/pets/listing/999"]
+
+    page.locator.return_value.evaluate_all = links
+    monkeypatch.setattr(collector, "navigate", go)
+    monkeypatch.setattr(collector, "MAX_DETAILS_PER_CATEGORY", 2)
+    items, coverage = asyncio.run(collector.collect_source(page, "trademe"))
+    assert len(items) == 14 and len(coverage) == 7
+    assert {item.category for item in items} == set(collector.CATEGORIES)
+    assert all(
+        report.discovered == 3 and report.visited == report.count == 2 for report in coverage
+    )
+    assert all(report.status == "success" for report in coverage)
+
+
+def test_observed_koru_dom_requires_explicit_buy_now_and_nz_location():
+    fields = {
+        "title": "Sony camera",
+        "price": "$2,150",
+        "description": "Used camera body",
+        "images": [],
+    }
+    text = "Seller located in Dunedin, Otago\nCondition:\nUsed\nFree shipping within New Zealand"
+    item = collector.parse_trademe_dom(
+        "https://www.trademe.co.nz/a/marketplace/listing/123", text, fields, "electronics"
+    )
+    assert item.price_cents == 215000 and item.category == "electronics"
+    assert item.delivery_cents == 0 and item.source_condition == "Used"
+    assert item.condition is None and item.model is None and item.functional is None
+    assert (
+        collector.parse_trademe_dom(
+            item.url, "Seller located in London, International", fields, "electronics"
+        )
+        is None
+    )
+    with pytest.raises(ValueError):
+        collector.parse_trademe_dom(item.url, text, fields | {"price": None}, "electronics")
+
+
+def test_category_errors_preserve_other_categories_and_access_blocks_stop_source(monkeypatch):
+    page = MagicMock()
+    page.locator.return_value.first.wait_for = AsyncMock()
+    page.locator.return_value.evaluate_all = AsyncMock(return_value=[])
+
+    async def go(page, url):
+        if "/computers" in url:
+            raise ValueError("unsupported page")
+        page.url = url
+        return ""
+
+    monkeypatch.setattr(collector, "navigate", go)
+    items, coverage = asyncio.run(collector.collect_source(page, "trademe"))
+    assert items == [] and len(coverage) == 7
+    assert coverage[1].status == "error" and coverage[2].status == "error"
+    assert "No supported fixed-price" in coverage[2].message
+    blocked = AsyncMock(side_effect=AccessBlocked("Login"))
+    monkeypatch.setattr(collector, "navigate", blocked)
+    items, coverage = asyncio.run(collector.collect_source(page, "facebook"))
+    assert items == [] and len(coverage) == 1 and coverage[0].status == "blocked"
+    assert blocked.await_count == 1
+
+
+def test_category_diagnostics_reach_actions_logs_and_summary(monkeypatch, tmp_path, capsys):
+    result = CollectionResult(
+        listings=[],
+        reports=[
+            SourceReport(
+                marketplace=market,
+                status="blocked",
+                attempted_at="2026-12-04T00:00:00Z",
+                count=0,
+                message="Access stopped",
+                coverage=[
+                    {
+                        "category": "electronics",
+                        "status": "blocked",
+                        "discovered": 0,
+                        "visited": 0,
+                        "count": 0,
+                        "message": "Login required",
+                    }
+                ],
+            )
+            for market in ("trademe", "facebook")
+        ],
+    )
+    summary = tmp_path / "summary.md"
+    monkeypatch.setattr(cli, "collect", AsyncMock(return_value=result))
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "flipfinder",
+            "--collect",
+            "--database",
+            str(tmp_path / "history.sqlite"),
+            "--output",
+            str(tmp_path / "out.json"),
+        ],
+    )
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    cli.main()
+    assert "electronics: blocked" in capsys.readouterr().out
+    assert "facebook / electronics: **blocked**" in summary.read_text()
 
 
 def test_partial_collection_preserves_history_and_does_not_claim_complete_scan(tmp_path):

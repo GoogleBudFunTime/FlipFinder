@@ -409,3 +409,32 @@
   and wrapping in both themes at 1440×900, 390×844 and 320×844 without overflow;
   screenshots `/tmp/opencode/split-workflows-{width}-{theme}.png`, inspected mobile
   dark. Hosted migration/publication will be verified after pushing this change.
+
+## Session 19 — 2026-12-04 — multi-category collection (FF-017)
+
+- Owner expanded discovery to electronics, clothes, toys, books, furniture and
+  related practical goods, and requested fetched-list search/filtering (FF-018).
+  Appended acceptance entries for these newly agreed requirements.
+- Seven explicit category seeds per source use actual Trade Me category links.
+  Collection visits up to 40 fixed-price detail links per first results page,
+  deduplicates across categories and exposes discovered/visited/verified counts
+  and status. Unknown costs/evidence stay unknown; category labels do not imply
+  profitability or exhaustive coverage. Ordinary errors preserve other categories;
+  access denial immediately stops all further requests to that source.
+- Facebook still needs permitted authenticated access. Explained environment
+  secrets vs plaintext variables and manual account verification; no credential
+  inputs or login automation added. FF-017 remains pending final live acceptance.
+- Added support for the observed legacy Product JSON-LD and newer Trade Me Koru
+  layouts. Per-detail parse failures retain other verified items; source login or
+  denial still stops. Canonical category paths exclude unrelated sponsored offers
+  and speculative collectible paths. Unsupported empty samples are explicit errors.
+- Verified 53 engine tests before the final category-diagnostic addition, then all
+  nine collector tests including log/Actions-summary coverage. Ruff, actionlint,
+  frontend build and ESLint passed. Keyboard-expandable category coverage reflows
+  in both themes at 1440x900, 390x844 and 320px without overflow; screenshots
+  `/tmp/opencode/categories-{width}-{theme}.png`, inspected mobile dark.
+- Initial live expansion verified ordinary clothing beyond cameras and exposed
+  unsupported page layouts; a follow-up run validates the corrected DOM parser.
+  Split workflows are hosted: Fetch data 47289306555 and chained Publish site
+  47289458896 succeeded. The initial site-only run correctly failed before a fetch
+  artifact existed, rather than deploying fallback data.

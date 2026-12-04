@@ -4,17 +4,33 @@ import os
 import re
 from datetime import UTC, datetime
 from decimal import Decimal
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page, async_playwright
 
-from flipfinder.models import CollectionResult, Listing, SourceReport
+from flipfinder.models import CategoryReport, CollectionResult, Listing, SourceReport
 
-SEEDS = {
-    "trademe": "https://www.trademe.co.nz/a/marketplace/electronics-photography/digital-cameras/search?search_string=camera&sort_order=expiry_desc",
-    "facebook": "https://www.facebook.com/marketplace/auckland/search?query=camera",
+CATEGORIES = {
+    "electronics": ("electronics-photography", "electronics"),
+    "computers": ("computers", "computers"),
+    "gaming": ("gaming", "video games"),
+    "clothing": ("clothing-fashion", "clothing"),
+    "toys": ("toys-models", "toys"),
+    "books": ("books", "books"),
+    "furniture": ("s/furniture/k1c0-4", "furniture"),
 }
+SEEDS = {
+    "trademe": {
+        category: f"https://www.trademe.co.nz/a/marketplace/{path}"
+        for category, (path, _) in CATEGORIES.items()
+    },
+    "facebook": {
+        category: f"https://www.facebook.com/marketplace/auckland/search?query={quote(query)}"
+        for category, (_, query) in CATEGORIES.items()
+    },
+}
+MAX_DETAILS_PER_CATEGORY = 40
 NZ_REGIONS = (
     "auckland",
     "northland",
@@ -80,7 +96,13 @@ def products(documents: list) -> list[dict]:
 
 
 def parse_product(
-    marketplace: str, url: str, documents: list, description: str, delivery_note: str
+    marketplace: str,
+    url: str,
+    documents: list,
+    description: str,
+    delivery_note: str,
+    *,
+    category: str = "cameras",
 ) -> Listing | None:
     values = products(documents)
     if len(values) != 1:
@@ -130,7 +152,7 @@ def parse_product(
             condition="new" if source_condition == "NewCondition" else None,
             source_condition=source_condition,
             images=images[:12],
-            category="cameras",
+            category=category,
             availability="active"
             if state == "InStock"
             else "unavailable"
@@ -151,56 +173,169 @@ async def navigate(page: Page, url: str) -> str:
     return text
 
 
-async def collect_source(page: Page, marketplace: str) -> list[Listing]:
-    await navigate(page, SEEDS[marketplace])
+def parse_trademe_dom(url: str, text: str, fields: dict, category: str) -> Listing | None:
+    """Read the observed Koru listing layout when Product JSON-LD is absent."""
+    location = re.search(r"Seller located in ([^\n]+)", text)
+    if not location or location[1].split(",")[-1].strip().lower() not in NZ_REGIONS:
+        return None
+    identity = re.search(r"/listing/(\d+)", urlparse(url).path)
+    if not identity or not fields.get("title") or not fields.get("price"):
+        raise ValueError("Missing explicit fixed-price listing fields")
+    condition = re.search(r"Condition:\s*\n([^\n]+)", text)
+    shipping = re.search(
+        r"Shipping from \$[\d,.]+|Free shipping within New Zealand|Pick-up only", text, re.I
+    )
+    return Listing.model_validate(
+        dict(
+            id=identity[1],
+            marketplace="trademe",
+            title=fields["title"],
+            url=url.split("?")[0],
+            price_cents=cents(fields["price"]),
+            location=location[1],
+            category=category,
+            description=(fields.get("description") or "")[:5000] or None,
+            source_condition=condition[1].strip() if condition else None,
+            condition="new" if condition and condition[1].strip().lower() == "new" else None,
+            delivery_cents=0
+            if shipping and shipping[0].lower() == "free shipping within new zealand"
+            else None,
+            delivery_note=shipping[0] if shipping else None,
+            images=fields.get("images", [])[:12],
+            availability="active",
+            observed_on=datetime.now(UTC).date(),
+        )
+    )
+
+
+async def collect_source(
+    page: Page, marketplace: str
+) -> tuple[list[Listing], list[CategoryReport]]:
     selector = (
-        "a.tm-marketplace-search-card__detail-section"
-        if marketplace == "trademe"
-        else 'a[href*="/marketplace/item/"]'
+        'a[href*="/listing/"]' if marketplace == "trademe" else 'a[href*="/marketplace/item/"]'
     )
-    await page.locator(selector).first.wait_for(state="attached", timeout=15000)
-    links = await page.locator(selector).evaluate_all(
-        """(nodes)=>nodes.filter(a=>
-        !a.classList.contains("tm-marketplace-search-card__detail-section") ||
-        a.querySelector('[tmid="buy-now"]')).map(a=>a.href)"""
-    )
-    urls = list(dict.fromkeys(url.split("?")[0] for url in links))[:6]
     result = []
-    for url in urls:
-        Listing.marketplace_url(url)
-        text = await navigate(page, url)
-        await page.locator('script[type="application/ld+json"]').first.wait_for(
-            state="attached", timeout=10000
+    coverage = []
+    seen = set()
+    for category, seed in SEEDS[marketplace].items():
+        discovered = visited = 0
+        before = len(result)
+        status = "success"
+        message = (
+            "First public results page; fixed-price NZ products only. "
+            "No full-market coverage claimed."
         )
-        documents = [
-            json.loads(x)
-            for x in await page.locator('script[type="application/ld+json"]').all_text_contents()
-        ]
-        description = ""
-        if (
-            marketplace == "trademe"
-            and await page.locator(".tm-marketplace-listing-body__item-description").count()
-        ):
-            description = await page.locator(
-                ".tm-marketplace-listing-body__item-description"
-            ).inner_text()
-        shipping = re.search(
-            r"(?:Shipping from \$[\d,.]+|Free shipping nationwide|Pick-up only)", text, re.I
+        try:
+            await navigate(page, seed)
+            await page.locator(selector).first.wait_for(state="attached", timeout=15000)
+            links = await page.locator(selector).evaluate_all(
+                """(nodes)=>nodes.filter(a=>
+                !a.href.includes('trademe.co.nz') ||
+                (a.querySelector('[tmid="buy-now"]') &&
+                !(a.querySelector('[tmid="region"]')?.getAttribute('aria-label') ||
+                a.querySelector('[class*="location"]')?.textContent || '')
+                .includes('International')))
+                .map(a=>a.href)"""
+            )
+            urls = list(dict.fromkeys(url.split("?")[0] for url in links))
+            if marketplace == "trademe":
+                scope = "home-living" if category == "furniture" else CATEGORIES[category][0]
+                urls = [
+                    url for url in urls if urlparse(url).path.startswith(f"/a/marketplace/{scope}/")
+                ]
+            discovered = len(urls)
+            for url in urls[:MAX_DETAILS_PER_CATEGORY]:
+                if url in seen:
+                    continue
+                if any(part in url for part in ("/rare-collectable/", "/antiques-collectables/")):
+                    continue
+                Listing.marketplace_url(url)
+                seen.add(url)
+                visited += 1
+                text = await navigate(page, url)
+                try:
+                    await page.locator("h1").first.wait_for(state="visible", timeout=10000)
+                    documents = [
+                        json.loads(x)
+                        for x in await page.locator(
+                            'script[type="application/ld+json"]'
+                        ).all_text_contents()
+                    ]
+                    if marketplace == "trademe" and not products(documents):
+                        await page.locator(".tm-koru-buy-now__buy-now-price").wait_for(
+                            state="visible", timeout=10000
+                        )
+                        text = await page.locator("body").inner_text(timeout=10000)
+                        check_access(200, page.url, text)
+                        fields = await page.evaluate("""()=>({
+                            title:document.querySelector('h1')?.textContent.trim(),
+                            price:document.querySelector('.tm-koru-buy-now__buy-now-price')?.textContent.trim(),
+                            description:document.querySelector('.tm-koru-listing-description__content')?.innerText,
+                            images:[...new Set([...document.querySelectorAll('tm-gallery img')]
+                            .map(x=>x.src).filter(x=>x.startsWith('https://trademe.tmcdn.co.nz/photoserver/full/')))]
+                        })""")
+                        item = parse_trademe_dom(page.url, text, fields, category)
+                    else:
+                        description = ""
+                        if (
+                            marketplace == "trademe"
+                            and await page.locator(
+                                ".tm-marketplace-listing-body__item-description"
+                            ).count()
+                        ):
+                            description = await page.locator(
+                                ".tm-marketplace-listing-body__item-description"
+                            ).inner_text()
+                        shipping = re.search(
+                            r"Shipping from \$[\d,.]+|Free shipping nationwide|Pick-up only",
+                            text,
+                            re.I,
+                        )
+                        item = parse_product(
+                            marketplace,
+                            page.url,
+                            documents,
+                            description,
+                            shipping[0] if shipping else "",
+                            category=category,
+                        )
+                except (PlaywrightError, ValueError, KeyError, TypeError):
+                    check_access(200, page.url, await page.locator("body").inner_text(timeout=5000))
+                    status = "partial"
+                    message = (
+                        "Some detail pages were unsupported; "
+                        "remaining verified category observations retained."
+                    )
+                    continue
+                if item and not any(old.id == item.id for old in result):
+                    result.append(item)
+            if not urls:
+                status = "error"
+                message = "No supported fixed-price links found on the public page."
+        except AccessBlocked:
+            status = "blocked"
+            message = (
+                "Login, challenge or access denial. Stopped all further categories for this source."
+            )
+        except (PlaywrightError, ValueError, RuntimeError, KeyError, TypeError):
+            status = "partial" if len(result) > before else "error"
+            message = (
+                "Public page unavailable or unsupported. Verified observations retained; "
+                "no complete category scan claimed."
+            )
+        coverage.append(
+            CategoryReport(
+                category=category,
+                status=status,
+                discovered=discovered,
+                visited=visited,
+                count=len(result) - before,
+                message=message,
+            )
         )
-        item = parse_product(
-            marketplace,
-            page.url,
-            documents,
-            description,
-            shipping[0] if shipping else "",
-        )
-        if item:
-            result.append(item)
-    if not result:
-        raise ValueError(
-            "No supported NZD New Zealand products were verified; no successful scan claimed."
-        )
-    return result
+        if status == "blocked":
+            break
+    return result, coverage
 
 
 async def collect() -> CollectionResult:
@@ -220,17 +355,37 @@ async def collect() -> CollectionResult:
                 context = await browser.new_context(locale="en-NZ")
                 attempted = datetime.now(UTC).isoformat()
                 try:
-                    found = await collect_source(await context.new_page(), marketplace)
+                    found, coverage = await collect_source(await context.new_page(), marketplace)
                     listings.extend(found)
+                    status = (
+                        "blocked"
+                        if any(x.status == "blocked" for x in coverage)
+                        else "partial"
+                        if any(x.status != "success" for x in coverage)
+                        else "success"
+                        if found
+                        else "error"
+                    )
                     reports.append(
                         SourceReport(
                             marketplace=marketplace,
-                            status="success",
+                            status=status,
                             attempted_at=attempted,
-                            last_success_at=datetime.now(UTC).isoformat(),
+                            last_success_at=datetime.now(UTC).isoformat()
+                            if status == "success"
+                            else None,
                             count=len(found),
-                            message="Verified bounded public NZ camera sample. "
-                            "Unknown model, delivery and selling costs remain unknown.",
+                            coverage=coverage,
+                            message=(
+                                "Login or access denial; stopped. "
+                                "Use an authorised export until permitted access is available."
+                            )
+                            if status == "blocked"
+                            else (
+                                f"Verified {len(found)} NZ listings across "
+                                f"{len(coverage)} category attempts. "
+                                "Unknown costs and evidence stay unknown; review category coverage."
+                            ),
                         )
                     )
                 except AccessBlocked:

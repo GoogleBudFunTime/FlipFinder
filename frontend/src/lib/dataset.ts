@@ -136,6 +136,18 @@ export const datasetSchema = z.union([
           last_success_at: z.iso.datetime({ offset: true }).nullable(),
           count: z.number().int().nonnegative(),
           message: z.string(),
+          coverage: z
+            .array(
+              z.object({
+                category: z.string().min(1),
+                status: z.enum(['success', 'partial', 'blocked', 'error']),
+                discovered: z.number().int().nonnegative(),
+                visited: z.number().int().nonnegative(),
+                count: z.number().int().nonnegative(),
+                message: z.string(),
+              }),
+            )
+            .default([]),
         }),
       )
       .default([]),

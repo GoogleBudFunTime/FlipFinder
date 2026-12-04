@@ -9,7 +9,7 @@ inventory. All financial displays use NZD (`$NZ`).
 
 The dashboard includes conservative valuation/ranking, cash-safe filters, a private
 local financial ledger with backups, analytics and achievements. Daily Actions now
-attempt bounded public NZ camera collection and publish real source outcomes and
+attempt bounded public NZ multi-category collection and publish real source outcomes and
 listings. Facebook currently requires login and is reported as blocked; Trade Me
 has been live-verified locally. Missing evidence never becomes invented profit.
 See `feature_list.json` and `progress.md` for acceptance status and remaining limits.
