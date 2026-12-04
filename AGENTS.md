@@ -5,7 +5,8 @@
 1. Read `progress.md` first, then this file, `docs/spec.md` and `feature_list.json`.
 2. Inspect existing files and user changes before editing.
 3. Pick exactly one unfinished feature and read all its acceptance steps.
-4. Work on a short feature branch; keep the change narrow and complete.
+4. Work mainly on `main`; use short branches for discovery work and merge all
+   completed, verified work back to `main`. Keep each feature narrow and complete.
 5. Verify the feature, update the progress log, then commit the feature.
 6. Do not push, publish manually or change repository settings without permission.
 
@@ -38,7 +39,9 @@
 - No server-enforced privacy is possible with a static local profile.
 - Never export private finances, messages, credentials, cookies or browser state.
 - Never print authentication state or secrets to workflow logs.
-- Current scaffold is not a live scraper or valuation/recommendation service.
+- Collection is bounded to the documented public seeds. Show actual per-source
+  outcomes; blocked access or unknown evidence must not become successful scans
+  or fabricated recommendations.
 - Imports and rebuilds must never claim a completed live scan.
 
 ## Setup

@@ -349,3 +349,18 @@
 - Added a malformed-artifact test ensuring validation errors fail closed without
   exposing raw payloads in workflow exception output; all seven recovery tests
   pass, alongside Ruff. Await the optimized hosted run before FF-004 completion.
+
+## Session 16 — 2026-12-04 — FF-016 boundary and main-first handoff rules
+
+- Documented the private backend/session/ownership/revision-conflict boundary and
+  required real two-user/two-device acceptance for future invited accounts and
+  sync. Static Pages and public workflow artifacts cannot supply private writes.
+  No backend deployment/identity credentials exist in this repository; no fake
+  authentication or public private-data storage was introduced. FF-016 stays false.
+- Linked the plan from README and aligned AGENTS.md with the owner's main-first
+  workflow and the now-implemented bounded collector. Completed validated feature
+  commits are merged on main and pushed; discovery-only branches are historical.
+- Documentation formatted and reviewed against the actual local-storage/Pages
+  architecture. FF-003 also stays false while Facebook stops at login; hosted
+  Trade Me collection and visible listings are already verified. Continue the
+  optimized Actions run and final FF-004 persistence proof.

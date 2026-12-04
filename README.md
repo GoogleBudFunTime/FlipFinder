@@ -89,6 +89,8 @@ GitHub Pages content and Actions artifacts must never contain personal finances,
 session cookies or credentials. Browser-local profiles are not secure accounts,
 do not sync across devices, and require backups. Invitations and server-enforced
 private accounts are deferred until the architecture can support them.
+The required backend, ownership and cross-device verification boundary is recorded
+in [the private-account plan](docs/private-accounts.md); FF-016 remains unimplemented.
 
 ## Contributing
 
