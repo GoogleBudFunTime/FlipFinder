@@ -1,5 +1,14 @@
 # Public history persistence and recovery
 
+The workflow split includes an idempotent legacy repair. GitHub CLI's
+`workflowName` reflects the current renamed workflow, so selection uses each run's
+historical `name`. Before accepting an unmigrated Fetch data artifact, restore
+validates the last successful combined-workflow history and merges missing exact
+observations without replacing newer fetch history/source state. A private SQLite
+`history_migrations` marker records the source run; later fetches do not depend on
+the old artifact remaining unexpired. Missing/corrupt legacy evidence fails before
+the destination database is replaced.
+
 **Fetch data** restores `engine-history` from the latest successful main fetch
 before collecting anything. On migration, its first run inherits the latest old
 **Daily discovery and Pages** history. New **Publish site** runs never own history.

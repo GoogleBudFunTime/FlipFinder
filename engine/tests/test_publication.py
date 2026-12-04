@@ -21,7 +21,7 @@ def test_site_uses_only_verified_fetch_artifact_and_preserves_existing_file(
         if args[:2] == ("run", "view"):
             return json.dumps(
                 dict(
-                    workflowName="Publish site" if fault == "workflow" else "Fetch data",
+                    name="Publish site" if fault == "workflow" else "Fetch data",
                     headBranch="other" if fault == "branch" else "main",
                     conclusion="failure" if fault == "failed" else "success",
                 )

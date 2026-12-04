@@ -30,10 +30,13 @@ def remote(monkeypatch, tmp_path):
     state = {
         "fault": None,
         "branch": "main",
-        "runs": [{"databaseId": 12, "workflowName": "Daily discovery and Pages"}],
+        "runs": [
+            {"databaseId": 12, "name": "Daily discovery and Pages", "workflowName": "Publish site"}
+        ],
         "fetch_runs": [],
         "workflow": "Daily discovery and Pages",
         "calls": [],
+        "snapshots": {},
     }
 
     def run(arguments, **kwargs):
@@ -50,7 +53,10 @@ def remote(monkeypatch, tmp_path):
             return SimpleNamespace(
                 stdout=json.dumps(
                     dict(
-                        workflowName=state["workflow"],
+                        name="Daily discovery and Pages"
+                        if arguments[3] == "12"
+                        else state["workflow"],
+                        workflowName="Publish site",
                         headBranch=state["branch"],
                         conclusion="success",
                     )
@@ -61,7 +67,9 @@ def remote(monkeypatch, tmp_path):
         destination = Path(arguments[-1]) / "history.sqlite"
         if state["fault"] != "missing":
             destination.write_bytes(
-                b"corrupt" if state["fault"] == "corrupt" else snapshot.read_bytes()
+                b"corrupt"
+                if state["fault"] == "corrupt"
+                else state["snapshots"].get(arguments[3], snapshot.read_bytes())
             )
         return SimpleNamespace(stdout="")
 
@@ -84,7 +92,7 @@ def test_new_fetch_history_takes_priority_over_legacy_pages(tmp_path, remote):
     state["fetch_runs"] = [{"databaseId": 21}]
     state["workflow"] = "Fetch data"
     assert restore_history(tmp_path / "data") == 1
-    assert not any("pages.yml" in call for call in state["calls"])
+    assert any("databaseId,name" in call for call in state["calls"])
     state["workflow"] = "Publish site"
     with pytest.raises(ValueError, match="successful main fetch"):
         restore_history(tmp_path / "other", "22")
@@ -116,6 +124,35 @@ def test_first_run_and_recovery_identity(tmp_path, remote):
         restore_history(tmp_path / "data", "15")
     with pytest.raises(ValueError, match="integer"):
         restore_history(tmp_path / "data", "--repo=elsewhere")
+
+
+def test_renamed_workflow_legacy_repair_merges_once_without_duplicate_observations(
+    tmp_path, remote
+):
+    state, source = remote
+    state["fetch_runs"] = [{"databaseId": 21}]
+    state["workflow"] = "Fetch data"
+    snapshot = tmp_path / "snapshot.sqlite"
+    primary = snapshot.read_bytes()
+    publish(snapshot, tmp_path / "legacy.json", source)
+    state["snapshots"] = {"21": primary, "12": snapshot.read_bytes()}
+    assert restore_history(tmp_path / "repaired") == 2
+    with sqlite3.connect(tmp_path / "repaired/history.sqlite") as connection:
+        assert connection.execute("SELECT source_run FROM history_migrations").fetchone() == ("12",)
+    state["snapshots"]["21"] = (tmp_path / "repaired/history.sqlite").read_bytes()
+    state["calls"] = []
+    assert restore_history(tmp_path / "again") == 2
+    assert not any("pages.yml" in call for call in state["calls"])
+
+
+def test_failed_legacy_repair_preserves_atomic_restore_boundary(tmp_path, remote):
+    state, _ = remote
+    state["fetch_runs"] = [{"databaseId": 21}]
+    state["workflow"] = "Fetch data"
+    state["snapshots"]["12"] = b"corrupt legacy artifact"
+    with pytest.raises(RuntimeError, match="corrupt or incompatible"):
+        restore_history(tmp_path / "data")
+    assert not (tmp_path / "data/history.sqlite").exists()
 
 
 def test_pages_gate_excludes_database_private_backups_and_credentials(tmp_path):

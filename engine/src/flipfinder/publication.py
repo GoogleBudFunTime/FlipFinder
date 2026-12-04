@@ -16,8 +16,8 @@ def restore_dataset(destination: Path, run_id: str | None = None) -> None:
         raise ValueError(
             "No valid fetch run selected. Complete Fetch data before publishing the site."
         )
-    run = json.loads(github("run", "view", run_id, "--json", "workflowName,headBranch,conclusion"))
-    if run != {"workflowName": "Fetch data", "headBranch": "main", "conclusion": "success"}:
+    run = json.loads(github("run", "view", run_id, "--json", "name,headBranch,conclusion"))
+    if run != {"name": "Fetch data", "headBranch": "main", "conclusion": "success"}:
         raise ValueError("Site publication requires a successful main Fetch data run.")
     with TemporaryDirectory() as temporary:
         root = Path(temporary)

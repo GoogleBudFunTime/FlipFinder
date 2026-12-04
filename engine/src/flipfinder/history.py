@@ -42,6 +42,30 @@ def latest_fetch_run() -> str | None:
     return str(runs[0]["databaseId"]) if runs else None
 
 
+def latest_legacy_run() -> str | None:
+    # workflowName follows today's workflow rename; name belongs to the historical run.
+    runs = json.loads(
+        github(
+            "run",
+            "list",
+            "--workflow",
+            "pages.yml",
+            "--branch",
+            "main",
+            "--status",
+            "success",
+            "--limit",
+            "100",
+            "--json",
+            "databaseId,name",
+        )
+    )
+    legacy = [run for run in runs if run["name"] == "Daily discovery and Pages"]
+    if not legacy and len(runs) == 100:
+        raise RuntimeError("Legacy history lookup is incomplete; supply a recovery run ID.")
+    return str(legacy[0]["databaseId"]) if legacy else None
+
+
 def restore_history(directory: Path, run_id: str | None = None) -> int:
     destination = directory / "history.sqlite"
     if destination.exists():
@@ -51,33 +75,13 @@ def restore_history(directory: Path, run_id: str | None = None) -> int:
     if not run_id:
         run_id = latest_fetch_run()
     if not run_id:
-        # The first separate fetch inherits the old combined workflow's database.
-        runs = json.loads(
-            github(
-                "run",
-                "list",
-                "--workflow",
-                "pages.yml",
-                "--branch",
-                "main",
-                "--status",
-                "success",
-                "--limit",
-                "100",
-                "--json",
-                "databaseId,workflowName",
-            )
-        )
-        legacy = [run for run in runs if run["workflowName"] == "Daily discovery and Pages"]
-        if not legacy and len(runs) == 100:
-            raise RuntimeError("Legacy history lookup is incomplete; supply a recovery run ID.")
-        if not legacy:
+        run_id = latest_legacy_run()
+        if not run_id:
             print("First collection: no previous successful history exists.")
             return 0
-        run_id = str(legacy[0]["databaseId"])
-    run = json.loads(github("run", "view", run_id, "--json", "workflowName,headBranch,conclusion"))
+    run = json.loads(github("run", "view", run_id, "--json", "name,headBranch,conclusion"))
     if (
-        run.get("workflowName") not in ("Fetch data", "Daily discovery and Pages")
+        run.get("name") not in ("Fetch data", "Daily discovery and Pages")
         or run.get("headBranch") != "main"
         or run.get("conclusion") != "success"
     ):
@@ -116,6 +120,56 @@ def restore_history(directory: Path, run_id: str | None = None) -> int:
             raise RuntimeError(
                 "History is corrupt or incompatible; refusing a new database."
             ) from None
+        if run["name"] == "Fetch data":
+            with sqlite3.connect(candidate) as connection:
+                migrated = (
+                    connection.execute(
+                        "SELECT name FROM sqlite_master "
+                        "WHERE type='table' AND name='history_migrations'"
+                    ).fetchone()
+                    and connection.execute(
+                        "SELECT 1 FROM history_migrations WHERE migration='legacy-pages'"
+                    ).fetchone()
+                )
+            if not migrated:
+                legacy_run = latest_legacy_run()
+                if legacy_run:
+                    recovery = Path(temporary) / "legacy"
+                    restore_history(recovery, legacy_run)
+                with sqlite3.connect(candidate) as connection:
+                    if legacy_run:
+                        connection.execute(
+                            "ATTACH DATABASE ? AS legacy", (str(recovery / "history.sqlite"),)
+                        )
+                        connection.execute(
+                            "INSERT INTO listing_history "
+                            "SELECT observed_at,marketplace,listing_id,payload "
+                            "FROM legacy.listing_history EXCEPT "
+                            "SELECT observed_at,marketplace,listing_id,payload FROM listing_history"
+                        )
+                        if connection.execute(
+                            "SELECT name FROM legacy.sqlite_master "
+                            "WHERE type='table' AND name='collection_state'"
+                        ).fetchone():
+                            connection.execute(
+                                "CREATE TABLE IF NOT EXISTS collection_state "
+                                "(marketplace TEXT PRIMARY KEY,payload TEXT NOT NULL)"
+                            )
+                            connection.execute(
+                                "INSERT OR IGNORE INTO collection_state "
+                                "SELECT marketplace,payload FROM legacy.collection_state"
+                            )
+                    connection.execute(
+                        "CREATE TABLE IF NOT EXISTS history_migrations "
+                        "(migration TEXT PRIMARY KEY,source_run TEXT)"
+                    )
+                    connection.execute(
+                        "INSERT INTO history_migrations VALUES (?,?)", ("legacy-pages", legacy_run)
+                    )
+                    rows = connection.execute("SELECT payload FROM listing_history").fetchall()
+                print(
+                    f"Legacy migration verified; {len(rows)} combined public observations retained."
+                )
         directory.mkdir(parents=True, exist_ok=True)
         candidate.replace(destination)
     print(f"Restored {len(rows)} public observations from successful run {run_id}.")

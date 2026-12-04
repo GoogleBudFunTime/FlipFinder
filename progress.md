@@ -502,3 +502,22 @@
   no state export, untrusted origin/403/checkpoint/two-factor stops before filling,
   post-submit verification stop and exception redaction/no retry. Together with nine
   collector tests, 17 passed; Ruff and both workflow actionlint checks passed.
+
+## Session 23 — 2026-12-04 — workflow-rename history migration repair
+
+- Live split-workflow validation exposed a real migration bug: the first separate
+  fetch started at zero instead of inheriting the previous 20 observations. Later
+  fetching preserved its own five-observation base and published 150 observations,
+  but the original artifact is still recoverable and must also be retained.
+- Confirmed upstream GitHub CLI implementation: `workflowName` is the workflow's
+  current renamed name, while `name` is the historical run name. Restore/publication
+  now verify historical run identity, with a regression fixture carrying both names.
+- Added atomic, idempotent repair of unmigrated fetch artifacts: validate the legacy
+  artifact, merge missing exact observations without dropping new ones, keep newer
+  primary source state and record the legacy source run in private SQLite. Future
+  fetches skip that expired-artifact dependency once migration is recorded. Corrupt
+  recovery fails before the destination exists. No database is committed/deployed.
+- Full Python suite: 64 passed, including duplicate-free repair, repeat restore
+  without another legacy lookup and corrupt-legacy atomic failure. Ruff passed.
+- Temporarily reopened FF-004 until the repaired hosted workflow proves the combined
+  history counts. Local acceptance alone is not recorded as completed hosted repair.
