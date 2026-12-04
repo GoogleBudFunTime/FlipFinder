@@ -140,7 +140,7 @@
       "Show current evidence freshness, suggested resale and resulting profit/loss.",
       "Verify suggestions never change external prices or mark items sold."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-014",

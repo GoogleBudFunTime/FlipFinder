@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Performance } from '@/components/Performance'
 import { Calibration } from '@/components/Calibration'
+import { Inventory } from '@/components/Inventory'
+import type { Dataset } from '@/lib/dataset'
 import {
   addTransaction,
   editTransaction,
@@ -48,7 +50,15 @@ function Amount({
   )
 }
 
-export function Bankroll() {
+export function Bankroll({
+  dataset,
+  evidenceError,
+  reloadEvidence,
+}: {
+  dataset: Dataset | null
+  evidenceError: string | null
+  reloadEvidence: () => void
+}) {
   const [state, setState] = useState(loadLedger)
   const [kind, setKind] = useState<Transaction['kind']>('deposit')
   const [error, setError] = useState<string | null>(null)
@@ -603,31 +613,12 @@ export function Bankroll() {
           {success && <p role="status">{success}</p>}
         </div>
       </section>
-      <section
-        className="opportunities ledger-section"
-        aria-labelledby="inventory-title"
-      >
-        <h2 id="inventory-title">
-          Inventory{' '}
-          <span className="count">{totals.inventory.length} unsold</span>
-        </h2>
-        {totals.inventory.length ? (
-          <ul className="record-list">
-            {totals.inventory.map((item) => (
-              <li key={item.id}>
-                <strong>{item.name}</strong>
-                <span>
-                  Bought {item.date} · {money(purchaseCost(item))} at cost
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            No inventory yet. Record a purchase after adding available cash.
-          </p>
-        )}
-      </section>
+      <Inventory
+        ledger={state.ledger}
+        dataset={dataset}
+        evidenceError={evidenceError}
+        reloadEvidence={reloadEvidence}
+      />
       <Performance ledger={state.ledger} />
       <Calibration ledger={state.ledger} />
       <section

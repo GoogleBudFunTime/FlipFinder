@@ -286,3 +286,25 @@
 - FF-003 remains false: Facebook live listing collection is blocked, not a passed
   empty scan. Public GitHub REST establishes existing main Pages runs succeeded;
   verify the new collection run/deployed site after this push, then FF-013.
+
+## Session 14 — 2026-12-04 — FF-013 inventory ageing
+
+- Replaced the inventory placeholder rows with original holding/resale estimates,
+  elapsed days, recent/approaching/overdue/long-held stages and explicitly advisory
+  resale/profit or loss. Thresholds and conservative 10%/20% urgency discounts are
+  explained in the interface. All actual acquisition costs and original selling
+  expense estimates are included; no unrealised gains enter financial balances.
+- Suggestions require fresh source and comparable evidence matched by the exact
+  original listing/alias. Missing, stale, failed-source or absent matching evidence
+  stays unknown; the UI does not invent matches after the original listing leaves
+  coverage. Refresh only reloads public JSON; there are no repricing/sale actions.
+- Checks: 30 frontend tests, production build and ESLint. Tests exercise all age
+  boundaries, no baseline, freshness/future/unmatched/blocked cases, losses, uplift
+  caps, sold-item exclusion and unchanged ledger/public data. Browser fixtures
+  showed all four stages and a $NZ60 loss without changing stored records; keyboard
+  refresh, 503 feedback and recovery verified. Both themes at 1440×900, 390×844 and
+  320×844 without overflow; `/tmp/opencode/ff013-{width}-{theme}.png`, inspected
+  desktop light/mobile dark. FF-013 passes.
+- Fetching run 47258696498 is installing Chromium on GitHub; continue hosted
+  verification and FF-004 persistent-history proof next. FF-003 remains blocked
+  for Facebook, and FF-016 is explicitly deferred beyond static hosting.

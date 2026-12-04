@@ -218,7 +218,11 @@ export default function App() {
               </div>
             </>
           ) : section === 'bankroll' ? (
-            <Bankroll />
+            <Bankroll
+              dataset={dataset}
+              evidenceError={error}
+              reloadEvidence={() => setAttempt((value) => value + 1)}
+            />
           ) : (
             <Achievements />
           )}
