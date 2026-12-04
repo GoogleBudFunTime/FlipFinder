@@ -409,6 +409,7 @@ footer {
   font-size: 13px;
   min-width: 0;
 }
+.ledger textarea,
 .ledger input,
 .ledger select {
   color: var(--foreground);
@@ -434,6 +435,21 @@ footer {
 }
 .form-actions {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+.listing-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+  padding-block: 12px;
 }
 .form-feedback {
   border-left: 3px solid var(--foreground);

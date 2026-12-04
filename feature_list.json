@@ -118,7 +118,7 @@
       "Verify edits cannot double-credit proceeds or corrupt historical balances.",
       "Round-trip backups and reject malformed or incompatible imports without data loss."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-012",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addTransaction,
+  editTransaction,
   emptyLedger,
   ledgerTotals,
   parseLedger,
@@ -119,7 +120,7 @@ describe('local ledger', () => {
       expect(() =>
         parseLedger({ version: 1, transactions: [{ ...deposit, amount }] }),
       ).toThrow()
-    expect(() => parseLedger({ version: 2, transactions: [] })).toThrow()
+    expect(() => parseLedger({ version: 99, transactions: [] })).toThrow()
     expect(() =>
       ledger(
         { ...deposit, amount: Number.MAX_SAFE_INTEGER },
@@ -135,5 +136,51 @@ describe('local ledger', () => {
     expect(parseMoney('0.1')).toBe(10)
     for (const value of ['1.001', '-1', '1e3', '', 'NaN', '9007199254740992'])
       expect(() => parseMoney(value)).toThrow()
+  })
+  it('replays edits without double-crediting sales or allowing historical insolvency', () => {
+    const original = ledger(deposit, purchase, sale)
+    const edited = editTransaction(original, {
+      ...sale,
+      price: 27000,
+      notes: 'Corrected actual sale',
+    })
+    expect(ledgerTotals(edited)).toMatchObject({
+      cash: 36000,
+      realisedProfit: 6000,
+    })
+    expect(edited.transactions).toHaveLength(3)
+    expect(() =>
+      editTransaction(original, { ...purchase, price: 31000 }),
+    ).toThrow('cash')
+    expect(() =>
+      editTransaction(original, { ...sale, date: '2026-12-01' }),
+    ).toThrow('unsold')
+    expect(ledgerTotals(original).cash).toBe(35000)
+  })
+  it('round trips v2 backups and migrates v1 without inventing metadata', () => {
+    const original = ledger(
+      deposit,
+      {
+        ...purchase,
+        platform: 'trademe',
+        url: 'https://www.trademe.co.nz/a/listing/123',
+        notes: 'Actual costs',
+      },
+      sale,
+    )
+    expect(parseLedger(JSON.parse(JSON.stringify(original)))).toEqual(original)
+    const migrated = parseLedger({
+      version: 1,
+      transactions: [deposit, purchase, sale],
+    })
+    expect(migrated.version).toBe(2)
+    expect(migrated.transactions[1]).toEqual(purchase)
+    expect(ledgerTotals(migrated).realisedProfit).toBe(5000)
+    expect(() =>
+      parseLedger({
+        ...original,
+        transactions: [{ ...purchase, url: 'javascript:alert(1)' }],
+      }),
+    ).toThrow()
   })
 })

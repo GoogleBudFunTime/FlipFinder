@@ -77,3 +77,24 @@
   Inspected screenshots `/tmp/opencode/ff010-{1440,390,320}-{light,dark}.png`.
 - FF-010 acceptance passes. Backup/import and editing are next under FF-011;
   live discovery remains blocked on the previously recorded collection setup.
+
+## Session 4 — 2026-12-04 — FF-011 edits and private backups
+
+- Added purchase/sale platforms, optional original listing links and notes;
+  status derives from sale transactions. All dates and expense fields are editable.
+  Replaying the whole timeline rejects retroactive insolvency and invalid sale
+  dates; edits retain transaction identity/type and cannot double-credit proceeds.
+- Ledger format v2 accepts strict v1 migration without invented metadata. The
+  storage key stays stable; migration is written only after a successful action.
+  Unknown versions, credentials in links and inconsistent backups are rejected.
+- Export is a browser-only JSON download. Import previews totals, requires explicit
+  replacement, downloads existing data for recovery and validates before writing.
+  No finances are added to engine datasets or sent to a server.
+- Validation: 12 frontend tests passed; build and ESLint passed. Browser sale edit
+  changed profit 50 to 60, purchase edit changed it to 59, without adding records.
+  Export/import round trip preserved totals; incompatible import preserved exact
+  stored bytes. Purchase edit saved by keyboard; platform/URL/notes persisted.
+- Checked both themes at 1440×900, 390×844 and 320×844, no overflow; inspected
+  `/tmp/opencode/ff011-{1440,390,320}-{light,dark}.png`. FF-011 passes.
+- Next: FF-012 local performance analytics. External collection/hosted blockers
+  remain unchanged; account/sync stays deferred under FF-016.

@@ -1,10 +1,34 @@
 import { z } from 'zod'
 
 const cents = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-const base = {
+const metadata = {
+  platform: z.enum(['facebook', 'trademe']).optional(),
+  url: z
+    .union([
+      z.literal(''),
+      z.url().refine((value) => {
+        const url = new URL(value)
+        return (
+          url.protocol === 'https:' &&
+          !url.username &&
+          !url.password &&
+          [
+            'facebook.com',
+            'www.facebook.com',
+            'trademe.co.nz',
+            'www.trademe.co.nz',
+          ].includes(url.hostname)
+        )
+      }, 'Use an HTTPS Facebook Marketplace or Trade Me URL without credentials.'),
+    ])
+    .optional(),
+  notes: z.string().max(5000).optional(),
+}
+const baseV1 = {
   id: z.string().min(1),
   date: z.iso.date(),
 }
+const base = { ...baseV1, ...metadata }
 const purchaseSchema = z.strictObject({
   ...base,
   kind: z.literal('purchase'),
@@ -36,14 +60,41 @@ export const transactionSchema = z.discriminatedUnion('kind', [
     other: cents,
   }),
 ])
-export const ledgerSchema = z.strictObject({
+const legacyTransactionSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...baseV1,
+    kind: z.literal('deposit'),
+    amount: cents.positive(),
+  }),
+  z.strictObject({
+    ...baseV1,
+    kind: z.literal('withdrawal'),
+    amount: cents.positive(),
+  }),
+  purchaseSchema.omit({ platform: true, url: true, notes: true }),
+  z.strictObject({
+    ...baseV1,
+    kind: z.literal('sale'),
+    purchaseId: z.string().min(1),
+    price: cents,
+    fees: cents,
+    delivery: cents,
+    other: cents,
+  }),
+])
+const legacyLedgerSchema = z.strictObject({
   version: z.literal(1),
+  transactions: z.array(legacyTransactionSchema),
+})
+export const ledgerSchema = z.strictObject({
+  version: z.literal(2),
   transactions: z.array(transactionSchema),
 })
 export type Transaction = z.infer<typeof transactionSchema>
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Ledger = z.infer<typeof ledgerSchema>
-export const emptyLedger: Ledger = { version: 1, transactions: [] }
+export const emptyLedger: Ledger = { version: 2, transactions: [] }
+// Keep the storage key stable so existing browser ledgers migrate on their next write.
 export const ledgerKey = 'flipfinder.ledger.v1'
 
 function safe(value: number): number {
@@ -118,9 +169,37 @@ export function ledgerTotals(ledger: Ledger) {
 }
 
 export function parseLedger(value: unknown): Ledger {
-  const ledger = ledgerSchema.parse(value)
+  const legacy = legacyLedgerSchema.safeParse(value)
+  const ledger = ledgerSchema.parse(
+    legacy.success ? { ...legacy.data, version: 2 } : value,
+  )
   ledgerTotals(ledger)
   return ledger
+}
+
+export function editTransaction(
+  ledger: Ledger,
+  transaction: Transaction,
+): Ledger {
+  const previous = ledger.transactions.find(
+    (entry) => entry.id === transaction.id,
+  )
+  if (
+    !previous ||
+    previous.kind !== transaction.kind ||
+    (previous.kind === 'sale' &&
+      transaction.kind === 'sale' &&
+      previous.purchaseId !== transaction.purchaseId)
+  )
+    throw new Error(
+      'An edit must keep the original transaction type and linked purchase.',
+    )
+  return parseLedger({
+    ...ledger,
+    transactions: ledger.transactions.map((entry) =>
+      entry.id === transaction.id ? transaction : entry,
+    ),
+  })
 }
 
 export function addTransaction(
