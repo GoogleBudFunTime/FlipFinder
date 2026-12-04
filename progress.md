@@ -524,3 +524,34 @@
 - Recovered rows can have later SQLite row IDs but earlier observation times. The
   valuation/deduplication replay now orders history by `observed_at`; a regression
   test proves late-restored old same-day prices cannot override newer observations.
+
+### Session 24 — 2026-12-04 — hosted recovery and expanded-list acceptance
+
+- Fetch data run **47296155264** and its automatically chained Publish site run
+  **47298207706** both succeeded for main `76d8bb9`; Checks **47296155255** also
+  succeeded. The public artifact gate passed before deployment.
+- Hosted history now begins with **308** observations: the preceding separate
+  fetch's **288**, plus all **20** recovered legacy observations. This fetch added
+  **146**, producing **454** retained observations. The idempotent migration marker
+  prevents replaying the repair or depending on that old artifact indefinitely.
+  FF-004 is passing again with actual hosted recovery evidence.
+- The live site displays **225** deduplicated source observations across cameras,
+  electronics, computers, gaming, clothing, toys, books and furniture. The clothing
+  filter displays **40 of 225**; keyboard reset restores **225 of 225**. Partial
+  Trade Me coverage and the Facebook access stop remain visible. No complete
+  two-source scan or guaranteed profitability is claimed.
+- Browser verification on the actual deployed site covered both themes at
+  1440×900, 390×844 and 320×844, with no horizontal overflow. Screenshots:
+  `/tmp/opencode/final-expanded-source-{width}-{theme}.png` and
+  `/tmp/opencode/final-expanded-controls-{width}-{theme}.png`. The earlier deployed
+  search/filter check also proved local financial records remained byte-identical.
+- Verification: all **64** engine tests passed before the final chronological
+  replay regression; the subsequent **24** focused history/pipeline/deduplication
+  tests and hosted Checks passed. All **33** frontend tests, build, ESLint,
+  Prettier, Ruff and workflow actionlint passed during this change set.
+- **16 of 18** feature entries pass. FF-003 remains false pending an authorised
+  account's actual authenticated Facebook collection; the optional standard
+  Playwright sign-in reads `FACEBOOK_EMAIL` and `FACEBOOK_PASSWORD` from environment
+  `marketplace`, stops on verification challenges, and exports no session state.
+  Account creation, verification and secret provisioning require the owner.
+  FF-016 remains the explicitly deferred private backend/account-sync feature.
