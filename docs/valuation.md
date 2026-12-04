@@ -30,3 +30,21 @@ assumptions, not empirical claims about marketplace liquidity.
 `valuations` includes source identity, nullable resale cents, separate raw sale and
 asking counts, removed outlier count, confidence, rationale and evidence date.
 Public history informs comparisons; private financial outcomes never enter it.
+
+## Full-cost ranking
+
+V2 also carries `rankings`; older v2 publications without them read as empty.
+Rankable candidates require an observation in the last seven days and explicitly
+known purchase, inbound/outbound delivery, fees, materials/repair and other costs.
+Unknown is never zero. Upfront cost includes purchase/inbound/materials/other;
+net profit deducts all six terms. Work needs an explicit duration of at most ten
+minutes and a description when nonzero. Uplift, when evidenced, is recorded
+separately from materials so incremental profit remains visible or unknown.
+
+Selling time requires at least three matching dated verified sales and uses the
+75th-percentile calendar duration (same-day minimum one). Missing history excludes
+ranking. Raw net profit/day is shown separately from risk-adjusted ordering:
+positive net profit/day × confidence weight (0.6 medium, 0.25 low) × recorded
+sales/(sales+asks) × 10/(10+work minutes). This is a deliberately conservative
+evidence/competition weight, not an empirically measured sale probability.
+Negative-profit opportunities have zero score. No location/travel term exists.

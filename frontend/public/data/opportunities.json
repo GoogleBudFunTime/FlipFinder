@@ -1,9 +1,10 @@
 {
   "schema_version": 2,
   "currency": "NZD",
-  "generated_at": "2026-12-04T02:48:20.912587+00:00",
+  "generated_at": "2026-12-04T02:50:37.892008+00:00",
   "last_scan_completed_at": null,
   "source_status": "not_configured",
   "listings": [],
-  "valuations": []
+  "valuations": [],
+  "rankings": []
 }

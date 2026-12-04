@@ -39,13 +39,29 @@ export const valuationSchema = z.object({
   confidence: z.enum(['insufficient', 'low', 'medium']),
   reason: z.string(),
   evidence_as_of: z.iso.date().nullable(),
+  selling_days: z.number().int().positive().nullable().default(null),
+})
+export const rankingSchema = z.object({
+  listing_id: z.string().min(1),
+  marketplace: z.enum(['facebook', 'trademe']),
+  score_cents: cents.nullable(),
+  net_profit_cents: z.number().int().safe().nullable(),
+  profit_per_day_cents: z.number().int().safe().nullable(),
+  upfront_cents: cents.nullable(),
+  incremental_profit_cents: z.number().int().safe().nullable(),
+  reason: z.string(),
 })
 export const datasetSchema = z.union([
   legacyDatasetSchema.extend({
     schema_version: z.literal(2),
     valuations: z.array(valuationSchema),
+    rankings: z.array(rankingSchema).default([]),
   }),
-  legacyDatasetSchema.transform((value) => ({ ...value, valuations: [] })),
+  legacyDatasetSchema.transform((value) => ({
+    ...value,
+    valuations: [],
+    rankings: [],
+  })),
 ])
 
 export type Dataset = z.infer<typeof datasetSchema>

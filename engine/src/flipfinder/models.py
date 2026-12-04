@@ -26,6 +26,17 @@ class Listing(BaseModel):
     observed_on: date | None = None
     listed_on: date | None = None
     sold_on: date | None = None
+    selling_delivery_cents: int | None = Field(
+        default=None, ge=0, le=9_007_199_254_740_991, strict=True
+    )
+    fees_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
+    repair_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
+    other_cents: int | None = Field(default=None, ge=0, le=9_007_199_254_740_991, strict=True)
+    work_description: str | None = None
+    work_minutes: int | None = Field(default=None, ge=0, le=1440, strict=True)
+    value_uplift_cents: int | None = Field(
+        default=None, ge=0, le=9_007_199_254_740_991, strict=True
+    )
 
     @field_validator("url")
     @classmethod

@@ -74,7 +74,7 @@
       "Record work, materials, time, value uplift and incremental profit; prefer approximately ten-minute-or-less work.",
       "Verify uncertainty cannot dominate ranking and no distance/travel score is used."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-008",

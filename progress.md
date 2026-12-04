@@ -182,3 +182,20 @@
   categories/repairs. Engine-generated v2 JSON is accepted by the frontend reader.
   FF-006 passes; fixture evidence does not establish live adapter compatibility.
 - Next: FF-007 full-cost conservative ranking, retaining unknown costs as unknown.
+
+## Session 9 — 2026-12-04 — FF-007 full-cost risk-adjusted ranking
+
+- Added explicit known/unknown cost and work fields. Net and upfront costs stay
+  distinct; any unknown applicable cost blocks ranking. Work above ten minutes,
+  undocumented effort and stale candidates are excluded. Uplift/material costs
+  yield separate incremental profit, or unknown when uplift lacks evidence.
+- Selling time uses matching dated verified sales, three-sample minimum and
+  conservative 75th-percentile days. Published ordering applies confidence,
+  sale/asking evidence saturation and effort penalties to net profit/day. Raw
+  economics and adjusted score remain separate, with explanatory rationale.
+- Documented all assumptions in `docs/valuation.md`; no fabricated liquidity
+  probability and no geography/travel score. Imports still never claim live scans.
+- Checks: 24 focused Python tests, 20 frontend tests, Ruff, build and lint passed.
+  Tests isolate every cost, unknown/nonzero delivery, confidence, saturation,
+  slow/unknown selling time, work limits and location independence. FF-007 passes.
+- Next: user-specific cash/exposure preferences and the actionable discovery UI.

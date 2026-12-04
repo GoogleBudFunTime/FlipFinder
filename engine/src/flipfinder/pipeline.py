@@ -6,6 +6,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from flipfinder.models import Listing
+from flipfinder.ranking import rank_listing
 from flipfinder.valuation import value_listing
 
 
@@ -44,6 +45,20 @@ def publish(database: Path, output: Path, source: Path | None = None) -> dict:
         "source_status": "imported" if source else "not_configured",
         "listings": [item.model_dump(mode="json") for item in listings],
         "valuations": valuations,
+        "rankings": sorted(
+            [
+                rank_listing(item, value, datetime.now(UTC).date())
+                for item, value in zip(
+                    [x for x in listings if x.evidence_kind == "asking"], valuations, strict=True
+                )
+            ],
+            key=lambda value: (
+                value["score_cents"] is None,
+                -(value["score_cents"] or 0),
+                value["marketplace"],
+                value["listing_id"],
+            ),
+        ),
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")

@@ -44,6 +44,7 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         "confidence": "insufficient",
         "reason": "Unknown functionality, excluded category, repair or identity.",
         "evidence_as_of": None,
+        "selling_days": None,
     }
     if not eligible(item):
         return result
@@ -91,6 +92,21 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         result["reason"] = f"Too few comparables after outlier filtering (need {minimum})."
         return result
     verified = len(sales) >= 3
+    durations = (
+        sorted(
+            max(1, (x.sold_on - x.listed_on).days)
+            for x in matched.values()
+            if x.evidence_kind == "verified_sale"
+            and x.listed_on
+            and x.sold_on
+            and x.listed_on <= x.sold_on
+            and x.sold_price_cents in retained
+        )
+        if verified
+        else []
+    )
+    if len(durations) >= 3:
+        result["selling_days"] = durations[(len(durations) * 3 - 1) // 4]
     basis = "verified sales less 10%" if verified else "asking prices less 20%; not verified sales"
     result.update(
         resale_cents=median(retained) * (90 if verified else 80) // 100,
