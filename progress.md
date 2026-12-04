@@ -42,3 +42,19 @@
 - Git SSH remote access works. GitHub CLI authentication is unavailable, so hosted
   workflow inspection/dispatch is currently blocked; pushes can use SSH.
 - Next: verify FF-002 in the browser, then continue through the feature ledger.
+
+## Session 2 — 2026-12-04 — FF-002 dashboard acceptance
+
+- Verified all three destinations at 1440×900, 390×844 and 320×844 in light and
+  dark themes (18 combinations); no horizontal overflow.
+- Verified keyboard skip-to-main, theme switching, reduced-motion preference,
+  delayed discovery loading, injected HTTP 503 and successful keyboard retry.
+- Inspected screenshots `/tmp/opencode/ff002-{1440,390,320}-{light,dark}.png`;
+  loading/error evidence is `/tmp/opencode/ff002-{loading,error}.png`.
+- Confirmed no fabricated listings, profit or completed scan date. FF-002 passes;
+  financial and achievement destinations remain explicitly planned features.
+- No UI implementation changes were needed; the clean-checkout checks from
+  FF-001 cover the unchanged code. Only the intentionally injected 503 failed.
+- Next: FF-003 live collection needs the permitted URLs, access/session setup,
+  rate limits and representative fixtures recorded as unresolved in the spec.
+  FF-004 hosted refresh proof also needs authenticated GitHub API access.

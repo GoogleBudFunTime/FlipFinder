@@ -18,7 +18,7 @@
       "Use keyboard navigation and theme switching; exercise failed data load and retry.",
       "Verify no fabricated listings, profit or successful scan timestamp appears."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-003",
