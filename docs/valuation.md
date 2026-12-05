@@ -65,7 +65,19 @@ separately from materials so incremental profit remains visible or unknown.
 Selling time requires at least three matching dated verified sales and uses the
 75th-percentile calendar duration (same-day minimum one). Missing history excludes
 ranking. Raw net profit/day is shown separately from risk-adjusted ordering:
-positive net profit/day × confidence weight (0.6 medium, 0.25 low) × recorded
-sales/(sales+asks) × 10/(10+work minutes). This is a deliberately conservative
-evidence/competition weight, not an empirically measured sale probability.
-Negative-profit opportunities have zero score. No location/travel term exists.
+positive net profit/day × confidence weight (0.6 medium, 0.25 low) ×
+min(10, retained dated sales)/10 × retained sales/(retained sales+active asks) ×
+10/(10+work minutes) × positive net/(positive net+upfront capital).
+All weights are at most one; the engine floors once after integer arithmetic.
+Published dated-sale support and retained-price flags are used when present;
+older valuation inputs use their recorded sale count. Discarded price outliers
+cannot inflate retained support. Unsupported confidence is non-actionable.
+
+Capital return reduces equal-net/day rankings that require more upfront cash.
+Zero upfront capital has weight one when net is positive; zero/loss profit keeps
+numeric net/day but scores zero. The browser then applies current bankroll,
+cash/exposure limits and personalised order as documented in `allocation.md`.
+This is conservative heuristic ordering, not an empirically measured sale
+probability, monetary expectation or realised profit. Explanation exposes each
+weight separately. Only documented work minutes affect handling effort: there is
+no additional inconvenience, location, distance or travel-time term.

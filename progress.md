@@ -801,3 +801,38 @@
   search or calibrated asking-only turnover estimate. FF-024 stays false: genuine
   model-aware live comparable collection, defensible broader demand/time modelling
   and deployed non-null estimates remain required. Next: FF-025 ranking refinements.
+
+## Session 34 — 2026-12-05 — FF-025 conservative ordering and remaining blockers
+
+- Extended the existing full-cost/day score with retained dated-sale support and
+  capital-return weights. Equal-net/day candidates needing more upfront cash rank
+  lower; discarded outliers cannot inflate retained sale support. Confidence,
+  bounded exact-match competition, conservative duration and documented work stay
+  explicit. Integer arithmetic floors once; zero/loss net stays numeric with zero
+  ordering score, while unknown costs/time/unsupported confidence remain excluded.
+- Published rationale separates raw net/day from the ordering score and exposes
+  each weight. These are conservative heuristics, not a calibrated probability,
+  monetary expectation or realised profit. No extra inconvenience or travel term
+  was added. Updated the formula in `docs/valuation.md`.
+- Checks: all 73 engine tests and all 47 frontend tests passed, plus Ruff and
+  repository Prettier checks. New ranking tests cover high-headline/thin-evidence
+  reversal, lower capital efficiency, dated-sample strength, discarded outliers,
+  explicit zero/loss/free acquisition, integer limits and unsupported confidence.
+  Prior production build/ESLint passed; no frontend source changed in this slice.
+- Exported the updated real Python fixture into the frontend: raw net/day 1,142
+  cents remained distinct from heuristic score 14; best-100 membership and personal
+  allocation yielded 100 eligible fixture records. Keyboard disclosure, unchanged
+  private ledger and 1440x900/390x844/320x844 in both themes verified; screenshots
+  `/tmp/opencode/ff025-ranking-{width}-{theme}.png`, desktop light/320px dark inspected.
+  Restored actual data/private state; zero console errors.
+- FF-025 remains false: the conservative ranking implementation is checked, but
+  genuine live fetch-to-comparables/time-to-deployed-ranking acceptance depends on
+  FF-024's missing evidence. Fixtures/imports are not live compatibility proof.
+- Ledger reconciliation: 21 of 26 features pass. Remaining FF-003 is blocked by
+  Facebook login/access; FF-016 is the explicitly deferred private backend/accounts
+  architecture; FF-023 needs genuine qualified daily yield and consecutive hosted
+  run evidence; FF-024 needs exact public identities/comparables and defensible
+  duration/demand evidence; FF-025 needs that live end-to-end proof. Local GitHub CLI
+  authentication is unavailable for hosted private artifact inspection. All feasible
+  scoped changes above are committed/pushed separately; do not mark these five
+  complete or invent market evidence to exhaust the feature list.

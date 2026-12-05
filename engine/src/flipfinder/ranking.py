@@ -23,6 +23,9 @@ def rank_listing(item: Listing, valuation: dict, today: date) -> dict:
         return result
     if valuation["resale_cents"] is None or days is None:
         return result
+    if valuation["confidence"] not in ("medium", "low"):
+        result["reason"] = "Insufficient confidence; not rankable."
+        return result
     if item.observed_on is None or not 0 <= (today - item.observed_on).days <= 7:
         result["reason"] = "Candidate is stale or observation date is unknown (7-day window)."
         return result
@@ -49,27 +52,51 @@ def rank_listing(item: Listing, valuation: dict, today: date) -> dict:
         result["reason"] = "Combined costs exceed safe interoperable integer cents."
         return result
     net = valuation["resale_cents"] - total
-    sales, asks = valuation["verified_sale_count"], valuation["asking_count"]
+    upfront = item.price_cents + item.delivery_cents + item.repair_cents + item.other_cents
+    sales = (
+        sum(
+            x["evidence_kind"] == "verified_sale" and x["retained_for_price"]
+            for x in valuation["comparables"]
+        )
+        if "comparables" in valuation
+        else valuation["verified_sale_count"]
+    )
+    asks = valuation["asking_count"]
+    support = min(10, valuation.get("dated_sale_count", sales))
     confidence = 60 if valuation["confidence"] == "medium" else 25
-    # Evidence mix is a conservative weight, not a measured sale probability.
+    positive_net = max(0, net)
+    # These bounded weights rank evidence/capital efficiency, not sale probability.
     score = (
-        max(0, net)
+        positive_net
         * confidence
+        * support
         * sales
         * 10
-        // (100 * max(1, sales + asks) * (10 + item.work_minutes) * days)
+        * positive_net
+        // (
+            100
+            * 10
+            * max(1, sales + asks)
+            * (10 + item.work_minutes)
+            * days
+            * max(1, positive_net + upfront)
+        )
     )
     result.update(
         score_cents=score,
         net_profit_cents=net,
         profit_per_day_cents=net // days,
-        upfront_cents=item.price_cents + item.delivery_cents + item.repair_cents + item.other_cents,
+        upfront_cents=upfront,
         incremental_profit_cents=None
         if item.value_uplift_cents is None
         else item.value_uplift_cents - item.repair_cents,
         reason=(
-            f"Full costs; {days} conservative days; {sales} recorded sales / {asks} asks. "
-            "Confidence, evidence saturation and effort penalties applied; not a sale guarantee."
+            f"Full-cost net/day {net // days} cents is separate from ordering score {score}. "
+            f"Weights: confidence {confidence}/100; dated-sale support {support}/10; "
+            f"retained sales/competition {sales}/{max(1, sales + asks)}; "
+            f"work 10/{10 + item.work_minutes}; capital return "
+            f"{positive_net}/{max(1, positive_net + upfront)}; {days} conservative days. "
+            "Heuristic ordering, not measured sale probability or realised profit; no travel term."
         ),
     )
     return result

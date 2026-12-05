@@ -107,3 +107,54 @@ def test_sale_time_requires_dated_matching_verified_evidence():
         )["selling_days"]
         is None
     )
+
+
+def test_evidence_support_and_capital_efficiency_over_headline_profit():
+    base = rank_listing(candidate(), valuation(), TODAY)
+    thin = valuation(confidence="low", verified_sale_count=2, asking_count=98, resale_cents=60000)
+    uncertain = rank_listing(candidate(), thin, TODAY)
+    assert uncertain["profit_per_day_cents"] > base["profit_per_day_cents"]
+    assert uncertain["score_cents"] < base["score_cents"]
+    assert (
+        rank_listing(candidate(), valuation(dated_sale_count=3), TODAY)["score_cents"]
+        < base["score_cents"]
+    )
+    expensive = rank_listing(candidate(price_cents=30000), valuation(resale_cents=40000), TODAY)
+    assert expensive["net_profit_cents"] == base["net_profit_cents"]
+    assert expensive["profit_per_day_cents"] == base["profit_per_day_cents"]
+    assert expensive["score_cents"] < base["score_cents"]
+    outliers = valuation(
+        verified_sale_count=100,
+        comparables=[{"evidence_kind": "verified_sale", "retained_for_price": False}] * 100,
+    )
+    assert rank_listing(candidate(), outliers, TODAY)["score_cents"] == 0
+    assert "not measured sale probability" in base["reason"]
+
+
+def test_zero_loss_safe_integer_and_unsupported_confidence():
+    for resale, net in [(12400, 0), (10000, -2400)]:
+        result = rank_listing(candidate(), valuation(resale_cents=resale), TODAY)
+        assert result["net_profit_cents"] == net
+        assert result["profit_per_day_cents"] == net // 5
+        assert result["score_cents"] == 0
+    free = candidate(
+        price_cents=0,
+        delivery_cents=0,
+        selling_delivery_cents=0,
+        fees_cents=0,
+        repair_cents=0,
+        other_cents=0,
+        work_minutes=0,
+    )
+    result = rank_listing(free, valuation(), TODAY)
+    assert result["upfront_cents"] == 0
+    assert result["net_profit_cents"] == 20000
+    assert 0 < result["score_cents"] <= result["profit_per_day_cents"]
+    assert (
+        rank_listing(candidate(price_cents=9007199254740991), valuation(), TODAY)["score_cents"]
+        is None
+    )
+    assert (
+        rank_listing(candidate(), valuation(confidence="insufficient"), TODAY)["score_cents"]
+        is None
+    )
