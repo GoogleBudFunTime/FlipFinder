@@ -78,6 +78,12 @@ def enrich_identity(item: Listing) -> Listing:
             model,
             flags=re.I,
         )
+        if (
+            re.fullmatch(r"Nintendo\s+Switch|HEG[- ]?001", model, re.I)
+            and re.search(r"\bNintendo\s+Switch\b", item.title, re.I)
+            and re.search(r"\bOLED\b", item.title, re.I)
+        ):
+            model = "Nintendo Switch OLED"
     if canonical_category(item.url) == "furniture" and not model:
         kind = re.search(r"\b(dining table|desk|chair|bookshelf|wardrobe)\b", item.title, re.I)
         material = re.search(
@@ -104,6 +110,9 @@ def enrich_identity(item: Listing) -> Listing:
             specifications["edition"] = (
                 "disc" if edition[1].lower() == "disk" else edition[1].lower()
             )
+        elif re.search(r"\bedition\b", item.title, re.I):
+            # Special editions require identical recorded titles until richer source fields exist.
+            specifications["edition"] = re.sub(r"\s+", " ", item.title).strip().casefold()
     # Bundles require the same recorded bundle text; do not price a body as a lens kit.
     bundle = re.search(r"\b(?:with|includes?|bundle|kit)\b.*|[+].*", item.title, re.I)
     if bundle:

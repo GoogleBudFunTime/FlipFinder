@@ -69,6 +69,16 @@ def test_source_identity_faults_bundles_and_unknown_costs():
     assert labelled.functional is None
     phone = enrich_identity(item(title="Apple iPhone 13 Pro 256 GB", description="Good condition."))
     assert phone.specifications["capacity"] == "256GB"
+    oled = enrich_identity(item(title="NINTENDO SWITCH HEG-001 (OLED)"))
+    assert oled.model == "Nintendo Switch OLED"
+    assert same_identity(
+        oled, enrich_identity(item(title="NINTENDO SWITCH HEG-001 (OLED)", model="HEG-001"))
+    )
+    assert not same_identity(oled, enrich_identity(item(title="Nintendo Switch")))
+    assert not same_identity(
+        enrich_identity(item(title="Nintendo Switch")),
+        enrich_identity(item(title="Nintendo Switch Zelda Tears of the Kingdom Edition")),
+    )
 
 
 def test_targeted_search_is_bounded_matched_cached_and_refreshable(tmp_path, monkeypatch):

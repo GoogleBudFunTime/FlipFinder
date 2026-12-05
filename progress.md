@@ -937,3 +937,30 @@
   samples/full costs, defensible duration and consecutive hosted daily/deployed
   outcomes still require evidence. The catalogue frontier now covers discoverable
   Marketplace branches incrementally; this is not a completed entire-market sweep.
+
+## Session 38 — 2026-12-05 — Live console identity cross-check
+
+- A second bounded product-family probe found Nintendo source hardware model
+  `HEG-001` alongside the explicit title `NINTENDO SWITCH HEG-001 (OLED)`. Normalised
+  that source-backed alias consistently with Nintendo Switch OLED; preserved OLED
+  versus standard Switch and special-edition distinctions. No hardware identity is
+  inferred without the corresponding title evidence. Added regression assertions.
+- Real fixed-price observations retained $NZ299 and $NZ579 console listings. One
+  public OLED query discovered 59 links, inspected five new details and retained
+  zero exact condition/specification matches. Published unknown resale/net/time and
+  null completed-scan state correctly; search-result volume was not treated as
+  achieved resale evidence or profit. Earlier query `HEG-001` had four discovered
+  links/three inspections and zero matches; its outcome remains dated in the cache.
+- Seventeen focused identity/valuation tests and Ruff lint/format passed after the
+  alias correction; the preceding full 79-engine/50-frontend/build/ESLint checks
+  remain recorded above. Python probe publication loaded in the actual reader;
+  keyboard identity disclosure and unchanged private ledger checked. Verified
+  1440x900, 390x844 and 320x844 in both themes with no overflow, screenshots
+  `/tmp/opencode/ff030-console-{width}-{theme}.png`, 320px dark inspected. Restored
+  actual data, zero local console errors. Third-party errors on Trade Me are not
+  local dashboard errors.
+- Remaining rollout limits are explicit: the queue is not a completed whole-market
+  sweep; current identity schemas do not yet assess every product type; these live
+  samples do not establish enough matched resale evidence, complete costs, selling
+  time or a genuine profitable purchase. FF-023/024/025 stay false. Broader pricing
+  support and hosted daily/deployment evidence must not be claimed from fixtures.

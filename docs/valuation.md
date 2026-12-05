@@ -25,7 +25,11 @@ purchase/resale at most $NZ500 and at most ten documented work minutes.
 Collection keeps explicit Product.model or labelled model information. Narrow
 source-title recognisers also identify Canon EOS, Nikon D, Sony A, iPhone,
 PlayStation, Xbox and Nintendo Switch families. Accessory-only titles are excluded;
-capacity, console edition and recorded bundle text must match. Unsupported or
+capacity, console edition and recorded bundle text must match. A Nintendo source
+hardware label `HEG-001` is normalised to Switch OLED only when the title explicitly
+says Nintendo Switch and OLED; it cannot become a standard Switch comparison.
+Special editions require identical recorded title/edition evidence until richer
+source fields are supported. Unsupported or
 ambiguous names stay unassessed. These recognisers are not catalogue-discovery
 restrictions or a claim that all products are valuatable. For unmodelled furniture,
 only dining tables/desks/chairs/bookshelves/wardrobes with explicit material and all
