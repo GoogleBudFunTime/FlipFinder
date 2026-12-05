@@ -85,3 +85,31 @@ does not receive Facebook secrets. No account or secret has been provisioned by
 this implementation, and authenticated live compatibility remains unverified.
 A private manually authenticated runner is an alternative if hosted verification
 is required. Never send passwords in chat or commit cookies.
+
+## Daily yield and selection
+
+The target is approximately 50–100 fresh distinct candidates, not 50 guaranteed
+buys. Each publication includes `discovery_summary` for its current observation
+batch only. Retained failed-source history is not counted again. Exact source IDs
+and evidenced cross-post identities are deduplicated before candidate counts.
+Discovered-link counts may repeat between categories; verified observation counts
+are raw asking records, not verified sales or recommendations.
+
+The summary reports fresh active (seven-day observation window), resale-valued,
+evidence-qualified, healthy-source positive-rank and shortlisted counts separately,
+with category distribution and exclusion reasons. All are dated publication-time
+counts. Private cash eligibility is calculated only in the browser. Imports and
+rebuilds are labelled as such and never become live scans.
+
+At most 100 rankable candidates are selected by descending published adjusted score,
+then marketplace and listing ID. No unsuitable-category quotas or evidence
+relaxation fill shortfalls. Fetched observations remain available for inspection;
+the browser uses the published shortlist for recommendations and applies current
+freshness, personal suppression, cash, preferences and dynamic exposure afterward.
+The 14 category seeds retain the ten-detail per-category and 140-detail per-source
+budget; comparable observations currently come from this bounded collection and
+retained public history, with no unbounded model-search fan-out.
+
+Consecutive hosted daily runs and actual mixed-category qualified yield remain
+separate acceptance evidence. Neither a large historical database nor fixture
+shortlists establish those outcomes.

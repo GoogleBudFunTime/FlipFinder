@@ -47,6 +47,67 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
           {new Date(dataset.generated_at).toLocaleString('en-NZ')}
         </time>
       </p>
+      {dataset.discovery_summary ? (
+        <div>
+          <h3>Daily yield · {dataset.discovery_summary.as_of}</h3>
+          <p>
+            Target: approximately 50–100 fresh distinct candidates, never a
+            quota for recommendations.{' '}
+            {dataset.discovery_summary.mode === 'live_attempt'
+              ? 'This live attempt'
+              : dataset.discovery_summary.mode === 'import'
+                ? 'Imported observations — not a live scan'
+                : 'Rebuild — no new live scan'}
+            ; counts are as published, not proof of current availability.
+          </p>
+          <p>
+            {dataset.discovery_summary.discovered_links ?? 'Unknown'} discovered
+            links (may repeat) ·{' '}
+            {dataset.discovery_summary.verified_observations} verified asking
+            observations · {dataset.discovery_summary.distinct_candidates}{' '}
+            distinct candidates · {dataset.discovery_summary.duplicates_removed}{' '}
+            duplicates/cross-posts removed ·{' '}
+            {dataset.discovery_summary.fresh_candidates} fresh active ·{' '}
+            {dataset.discovery_summary.valued} resale-valued ·{' '}
+            {dataset.discovery_summary.qualified} evidence-qualified ·{' '}
+            {dataset.discovery_summary.rankable} rankable ·{' '}
+            {dataset.discovery_summary.shortlist.length} shortlisted.
+          </p>
+          <p>
+            {dataset.discovery_summary.shortlist.length < 50
+              ? `Shortfall: ${50 - dataset.discovery_summary.shortlist.length} below the lower target. Access, identity, costs or market evidence may prevent qualification; weak items are never added to fill the target.`
+              : 'Best qualifying candidates are capped at 100 in deterministic adjusted-score/source/identity order.'}{' '}
+            Cash-eligible counts are computed privately below; retained history
+            is excluded from these attempt counts.
+          </p>
+          <details>
+            <summary>Yield distribution and exclusions</summary>
+            <ul>
+              {Object.entries(dataset.discovery_summary.categories).map(
+                ([name, count]) => (
+                  <li key={name}>
+                    {name}: {count} fresh candidates
+                  </li>
+                ),
+              )}
+            </ul>
+            <ul>
+              {Object.entries(dataset.discovery_summary.exclusions).map(
+                ([reason, count]) => (
+                  <li key={reason}>
+                    {count} · {reason}
+                  </li>
+                ),
+              )}
+            </ul>
+          </details>
+        </div>
+      ) : (
+        <p>
+          Daily yield counts unavailable in this older publication; historical
+          listing volume is not a daily discovery count.
+        </p>
+      )}
       <ul className="record-list">
         {dataset.history_summary && (
           <li>

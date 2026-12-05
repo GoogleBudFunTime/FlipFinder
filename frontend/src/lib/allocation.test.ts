@@ -229,4 +229,37 @@ describe('cash-safe allocation', () => {
     )
     expect(result.candidates[0].allocationCents).toBe(7000)
   })
+  it('uses the published fresh shortlist rather than promoting retained history', () => {
+    const current = datasetSchema.parse({
+      ...dataset,
+      discovery_summary: {
+        mode: 'live_attempt',
+        as_of: new Date().toISOString().slice(0, 10),
+        discovered_links: 100,
+        verified_observations: 1,
+        distinct_candidates: 1,
+        duplicates_removed: 0,
+        fresh_candidates: 1,
+        valued: 1,
+        qualified: 1,
+        rankable: 1,
+        shortlist: [],
+        categories: { cameras: 1 },
+        exclusions: {},
+      },
+    })
+    const result = allocation(current, ledger, defaultPreferences)
+    expect(result.candidates).toHaveLength(0)
+    expect(result.excluded[0].reason).toContain('best 100')
+    const included = datasetSchema.parse({
+      ...current,
+      discovery_summary: {
+        ...current.discovery_summary,
+        shortlist: [{ marketplace: 'trademe', listing_id: 'a' }],
+      },
+    })
+    expect(
+      allocation(included, ledger, defaultPreferences).candidates,
+    ).toHaveLength(1)
+  })
 })

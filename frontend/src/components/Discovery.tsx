@@ -157,8 +157,9 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
           </div>
         </form>
         <p role="status">
-          {feedback ||
-            `${result.candidates.length} eligible · ${result.suggested.length} in the cash-safe suggested basket`}
+          {result.candidates.length} cash-eligible · {result.suggested.length}{' '}
+          in the cash-safe suggested basket
+          {feedback && <span> · {feedback}</span>}
         </p>
         <details>
           <summary>

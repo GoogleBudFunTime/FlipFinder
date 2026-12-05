@@ -6,6 +6,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from flipfinder.deduplication import group_listings
+from flipfinder.discovery_summary import discovery_summary
 from flipfinder.models import CollectionResult, Listing
 from flipfinder.ranking import rank_listing
 from flipfinder.valuation import value_listing
@@ -151,6 +152,9 @@ def publish(
             ),
         ),
     }
+    publication["discovery_summary"] = discovery_summary(
+        publication, observations, datetime.now(UTC).date()
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")
     temporary.write_text(json.dumps(publication, indent=2) + "\n")
@@ -181,6 +185,7 @@ def verify_pages(directory: Path) -> None:
         "source_reports",
         "source_health",
         "history_summary",
+        "discovery_summary",
         "listings",
         "valuations",
         "rankings",

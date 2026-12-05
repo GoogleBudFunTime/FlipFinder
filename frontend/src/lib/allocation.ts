@@ -142,6 +142,18 @@ export function allocation(
         totals.bankroll,
         preferences.maximumExposurePercent,
       )
+      if (
+        dataset.discovery_summary &&
+        !dataset.discovery_summary.shortlist.some(
+          (entry) =>
+            entry.marketplace === item.marketplace &&
+            entry.listing_id === item.id,
+        )
+      )
+        return exclude(
+          item.title,
+          'Not in this publication’s best 100 supported fresh candidates; retained history is not a new daily opportunity.',
+        )
       const limit = Math.min(totals.cash, policy.allocationCents)
       if (
         item.price_cents > preferences.maximumPrice ||

@@ -159,6 +159,30 @@ export const datasetSchema = z.union([
         total_observations: z.number().int().nonnegative(),
       })
       .optional(),
+    discovery_summary: z
+      .object({
+        mode: z.enum(['live_attempt', 'import', 'rebuild']),
+        as_of: z.iso.date(),
+        discovered_links: cents.nullable(),
+        verified_observations: cents,
+        distinct_candidates: cents,
+        duplicates_removed: cents,
+        fresh_candidates: cents,
+        valued: cents,
+        qualified: cents,
+        rankable: cents,
+        shortlist: z
+          .array(
+            z.object({
+              marketplace: z.enum(['facebook', 'trademe']),
+              listing_id: z.string().min(1),
+            }),
+          )
+          .max(100),
+        categories: z.record(z.string(), cents),
+        exclusions: z.record(z.string(), cents),
+      })
+      .optional(),
     valuations: z.array(valuationSchema),
     rankings: z.array(rankingSchema).default([]),
     source_health: z
@@ -189,6 +213,7 @@ export const datasetSchema = z.union([
     source_health: undefined,
     source_reports: [],
     history_summary: undefined,
+    discovery_summary: undefined,
   })),
 ])
 

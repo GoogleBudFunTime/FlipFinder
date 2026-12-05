@@ -92,4 +92,44 @@ describe('public discovery contract', () => {
       }).success,
     ).toBe(false)
   })
+  it('validates attempt counts and a bounded source-qualified shortlist while reading older publications', () => {
+    const summary = {
+      mode: 'import',
+      as_of: '2026-12-04',
+      discovered_links: null,
+      verified_observations: 110,
+      distinct_candidates: 105,
+      duplicates_removed: 5,
+      fresh_candidates: 105,
+      valued: 105,
+      qualified: 105,
+      rankable: 105,
+      shortlist: [{ marketplace: 'trademe', listing_id: '1' }],
+      categories: { tools: 105 },
+      exclusions: { 'Outside best 100': 5 },
+    }
+    const value = {
+      ...empty,
+      schema_version: 2,
+      valuations: [],
+      discovery_summary: summary,
+    }
+    expect(datasetSchema.parse(value).discovery_summary?.qualified).toBe(105)
+    expect(datasetSchema.parse(empty).discovery_summary).toBeUndefined()
+    expect(
+      datasetSchema.safeParse({
+        ...value,
+        discovery_summary: { ...summary, fresh_candidates: -1 },
+      }).success,
+    ).toBe(false)
+    expect(
+      datasetSchema.safeParse({
+        ...value,
+        discovery_summary: {
+          ...summary,
+          shortlist: Array(101).fill(summary.shortlist[0]),
+        },
+      }).success,
+    ).toBe(false)
+  })
 })

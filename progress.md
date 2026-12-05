@@ -737,3 +737,36 @@
 - Next: FF-023 daily yield accounting/shortlisting. FF-024/025 still need genuine
   live comparable/time evidence and deployed verification; GitHub CLI auth remains
   unavailable for hosted private artifact checks.
+
+## Session 32 — 2026-12-05 — FF-023 daily yield and shortlist accounting
+
+- Added optional backward-compatible public `discovery_summary`: this attempt's
+  discovered links, verified asking records, deduplicated candidates, fresh active,
+  resale-valued, evidence-qualified, rankable and best-100 shortlist counts, category
+  distribution and exclusion reasons. Retained history never inflates daily yield;
+  imports/rebuilds do not become live scans. Public reader and publication allowlist
+  updated together. No personal finance leaves the browser.
+- Shortlist uses descending published adjusted score, then marketplace and ID;
+  browser recommendations enforce its source-qualified membership before current
+  personal limits. Cash-eligible/basket counts remain visible after feedback.
+  Collection UI explains target/shortfall without filling quotas with weak evidence.
+  Existing 14-category/140-detail per-source budget remains unchanged.
+- Checks: all 69 engine tests; 44 frontend tests before adding two new reader/
+  allocation checks, then all 12 focused reader/allocation tests; Ruff, TypeScript,
+  production build, ESLint and formatting passed. Tests include duplicates/cross-
+  posts, repeat publication, stale/unknown/unavailable observations, rebuilds,
+  blocked/partial sources, deterministic 105-to-100 selection and retained-history
+  suppression. Exported an isolated three-category fixture through the real Python
+  publisher into the real frontend reader: exactly 100 cash-eligible items.
+- Browser `/`: six width/theme combinations (1440x900, 390x844, 320x844), keyboard
+  yield disclosure, category filtering, no overflow; screenshots
+  `/tmp/opencode/ff023-yield-{width}-{theme}.png`, inspected desktop light and 320px
+  dark. Removed fixture ledger/routes and restored real data; zero console errors.
+- Public hosted JSON HTTP 200: generated 2026-12-04T18:16:58Z, 295 retained listings,
+  zero models, zero valuations/ranks. Latest Trade Me attempt partial with 76 new
+  records across 14 categories; Facebook blocked with zero. This is real hosted
+  evidence of the identity/evidence shortfall, not 295 daily qualified candidates.
+- FF-023 remains false: its accounting/shortlist implementation is verified, but
+  consecutive hosted daily publications and actual evidence-qualified mixed-market
+  yield are not. Continue with FF-024's comparable-evidence gaps before revisiting
+  the dependent live ranking acceptance in FF-025.
