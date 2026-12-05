@@ -286,7 +286,7 @@
       "Verify minimum expected profit, minimum profit/day, maximum purchase price and category/source/time/confidence/exposure filters recompute personalised eligibility and ordering when cash, inventory, preferences or public evidence change.",
       "Test zero cash, bankroll tied in inventory, fees/delivery/repairs, percentage rounding, conflicting filters, low-confidence high returns and purchase-time revalidation; verify keyboard use, persistence and responsive design in both themes."
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FF-027",

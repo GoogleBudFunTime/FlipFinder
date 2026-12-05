@@ -110,10 +110,11 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
           {money(result.totals.bankroll)}. Inventory is not spendable cash.
         </p>
         <p>
-          Ordinary items are capped at 10% of bankroll; exceptional returns with
-          at least 10 verified sales and at most seven-day selling time can
-          reach 20%. Your lower personal limit always wins. Suggested baskets
-          never exceed available cash; they do not reserve it.
+          Opportunity-dependent ceilings range from 2% to 20% of bankroll.
+          Strong verified evidence, quick selling and efficient daily/net
+          returns support more exposure; uncertain or slow returns support less.
+          Your lower personal limit always wins. Suggested baskets never exceed
+          available cash; they do not reserve it.
         </p>
         {ledger.error && <p role="alert">{ledger.error}</p>}
         {settings.error && <p role="alert">{settings.error}</p>}
@@ -159,6 +160,19 @@ export function Discovery({ dataset }: { dataset: Dataset }) {
           {feedback ||
             `${result.candidates.length} eligible · ${result.suggested.length} in the cash-safe suggested basket`}
         </p>
+        <details>
+          <summary>
+            Personal eligibility exclusions · {result.excluded.length}
+          </summary>
+          <ul className="record-list">
+            {result.excluded.map((entry) => (
+              <li key={`${entry.marketplace}:${entry.id}`}>
+                <strong>{entry.title}</strong>
+                <span>{entry.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
       <OpportunityList
         items={result.candidates}

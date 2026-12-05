@@ -1,4 +1,10 @@
-import { allocation, type Preferences } from './allocation'
+import {
+  allocation,
+  allocationPolicy,
+  allocationScore,
+  type Preferences,
+} from './allocation'
+import { isFreshEvidence } from './evidence'
 import {
   addTransaction,
   parseLedger,
@@ -60,7 +66,20 @@ export function filterOpportunities(
         case 'confidence':
           return b.valuation.confidence.localeCompare(a.valuation.confidence)
         default:
-          return (b.rank.score_cents ?? 0) - (a.rank.score_cents ?? 0)
+          return (
+            allocationScore(
+              b.rank.score_cents ?? 0,
+              b.exposurePercent,
+              b.bankrollPercent,
+            ) -
+              allocationScore(
+                a.rank.score_cents ?? 0,
+                a.exposurePercent,
+                a.bankrollPercent,
+              ) ||
+            a.item.marketplace.localeCompare(b.item.marketplace) ||
+            a.item.id.localeCompare(b.item.id)
+          )
       }
     })
 }
@@ -114,19 +133,20 @@ export function confirmPurchase(
   const net =
     (candidate.rank.net_profit_cents ?? 0) - (cost - candidate.upfrontCents)
   const days = candidate.valuation.selling_days
-  const exceptional =
-    candidate.valuation.confidence === 'medium' &&
-    candidate.valuation.verified_sale_count >= 10 &&
-    (days ?? Infinity) <= 7 &&
-    net >= cost / 4
-  const percent = Math.min(
-    preferences.maximumExposurePercent,
-    exceptional ? 20 : 10,
-  )
   const balance = ledgerTotals(ledger)
-  const limit = Number((BigInt(balance.bankroll) * BigInt(percent)) / 100n)
+  const policy = allocationPolicy(
+    candidate.valuation,
+    net,
+    cost,
+    balance.bankroll,
+    preferences.maximumExposurePercent,
+  )
+  const limit = policy.allocationCents
   if (
     cost > balance.cash ||
+    policy.exposurePercent === 0 ||
+    !isFreshEvidence(item.observed_on, 7) ||
+    !isFreshEvidence(candidate.valuation.evidence_as_of, 30) ||
     cost > limit ||
     actual.price > preferences.maximumPrice ||
     net < preferences.minimumProfit ||

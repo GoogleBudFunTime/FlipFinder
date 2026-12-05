@@ -709,3 +709,31 @@
   `/tmp/opencode/ff027-locked-320.png`; inspected desktop milestones and mobile form.
   Browser-only test records cleared. FF-027 passes. Next FF-026 allocation, with
   FF-023–025 live/hosted dependencies still recorded as unfinished.
+
+## Session 31 — 2026-12-04 — FF-026 dynamic personal allocation
+
+- Replaced fixed 10/20 tiers with one shared suggestion/purchase policy based on
+  verified/asking evidence support, confidence, conservative selling time, net
+  return, daily return relative to bankroll and capital required. Policy weights
+  are explicitly heuristics, not measured sale probabilities. Formula and limits
+  are documented in `docs/allocation.md`.
+- Maximum allocation is cash-limited and cent-floored below the user's hard
+  percentage ceiling. Actual cost/exposure remains separate. Personalised default
+  ordering penalises capital concentration; exclusions explain evidence, private
+  suppression, cash, exposure and profit/price failures. Confirmation recalculates
+  using actual costs/current finances and rejects newly expired evidence.
+- Checks: 43 of 44 frontend tests passed initially; the new low-confidence boundary
+  case exactly equalled its 6% ceiling, so corrected that test input to exceed the
+  ceiling by one cent. All four focused discovery tests then passed; production
+  build and ESLint passed. Allocation tests cover ordinary/exceptional/slow/low
+  confidence, unknown time, losses, percentage rounding, tied inventory/zero cash,
+  full upfront costs, 20-item aggregate basket and capital-weighted ordering.
+- Browser `/`: ordinary, exceptional, low-confidence and excluded slow fixtures;
+  keyboard limits save, reload persistence, category/confidence/time filters and
+  unchanged private ledger verified. Checked 1440x900, 390x844 and 320x844, both
+  themes, no overflow. Screenshots `/tmp/opencode/ff026-{limits,opportunity}-{width}-{theme}.png`;
+  inspected desktop limits and 320px dark opportunity. Restored actual dataset and
+  cleared fixture records/preferences; zero console errors. FF-026 passes.
+- Next: FF-023 daily yield accounting/shortlisting. FF-024/025 still need genuine
+  live comparable/time evidence and deployed verification; GitHub CLI auth remains
+  unavailable for hosted private artifact checks.

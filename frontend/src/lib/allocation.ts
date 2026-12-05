@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Dataset } from './dataset'
+import { type Dataset, valuationSchema } from './dataset'
 import { ledgerTotals, type Ledger } from './ledger'
 import { isFreshEvidence, canonicalListingUrl } from './evidence'
 
@@ -20,6 +20,54 @@ export const defaultPreferences = preferencesSchema.parse({
 })
 export type Preferences = z.infer<typeof preferencesSchema>
 export const preferencesKey = 'flipfinder.preferences.v1'
+export function allocationPolicy(
+  valuation: z.infer<typeof valuationSchema>,
+  netProfit: number,
+  upfront: number,
+  bankroll: number,
+  maximumPercent: number,
+) {
+  const days = valuation.selling_days
+  const support =
+    valuation.confidence === 'medium'
+      ? Math.min(1, valuation.verified_sale_count / 10)
+      : valuation.confidence === 'low'
+        ? Math.min(1, valuation.asking_count / 10) / 4
+        : 0
+  const speed = days ? Math.min(1, 7 / days) : 0
+  const returnWeight =
+    upfront > 0
+      ? Math.min(1, Math.max(0, netProfit / upfront) * 2)
+      : netProfit > 0
+        ? 1
+        : 0
+  const dailyWeight =
+    days && bankroll > 0
+      ? Math.min(1, Math.max(0, netProfit / days) / (bankroll / 100))
+      : 0
+  const percent =
+    days &&
+    netProfit > 0 &&
+    support > 0 &&
+    valuation.category_qualified !== false
+      ? Math.min(
+          maximumPercent,
+          Math.floor(2 + 18 * support * speed * returnWeight * dailyWeight),
+        )
+      : 0
+  return {
+    exposurePercent: percent,
+    allocationCents: Number((BigInt(bankroll) * BigInt(percent)) / 100n),
+    allocationReason: `${percent}% policy ceiling: ${valuation.confidence} confidence, ${valuation.verified_sale_count} sales / ${valuation.asking_count} asks, ${days ?? 'unknown'} selling days; net return and daily return relative to bankroll reduce or raise exposure. Heuristic, not a measured sale probability.`,
+  }
+}
+export function allocationScore(
+  score: number,
+  percent: number,
+  bankrollPercent: number,
+) {
+  return (score * percent) / (1 + bankrollPercent / 100)
+}
 export function allocation(
   dataset: Dataset,
   ledger: Ledger,
@@ -27,6 +75,12 @@ export function allocation(
 ) {
   const totals = ledgerTotals(ledger)
   let remaining = totals.cash
+  const excluded: {
+    title: string
+    marketplace: string
+    id: string
+    reason: string
+  }[] = []
   const suppressed = new Set([
     ...ledger.transactions.flatMap((x) =>
       x.kind === 'purchase' && x.url ? [canonicalListingUrl(x.url)] : [],
@@ -35,6 +89,15 @@ export function allocation(
   ])
   const candidates = dataset.rankings
     .flatMap((rank) => {
+      const exclude = (title: string, reason: string) => {
+        excluded.push({
+          title,
+          marketplace: rank.marketplace,
+          id: rank.listing_id,
+          reason,
+        })
+        return []
+      }
       const item = dataset.listings.find(
         (item) =>
           item.id === rank.listing_id && item.marketplace === rank.marketplace,
@@ -59,33 +122,43 @@ export function allocation(
         rank.profit_per_day_cents === null ||
         rank.upfront_cents === null
       )
-        return []
-      const exceptional =
-        valuation.confidence === 'medium' &&
-        valuation.verified_sale_count >= 10 &&
-        (valuation.selling_days ?? Infinity) <= 7 &&
-        rank.net_profit_cents >= rank.upfront_cents / 4
+        return exclude(
+          item?.title ?? rank.listing_id,
+          'Unavailable, stale/failed source or unsupported full-cost valuation/ranking evidence.',
+        )
       if (
         [item.url, ...item.aliases].some((url) =>
           suppressed.has(canonicalListingUrl(url)),
         )
       )
-        return []
-      const exposurePercent = Math.min(
+        return exclude(
+          item.title,
+          'Already bought or privately dismissed, including matched cross-post aliases.',
+        )
+      const policy = allocationPolicy(
+        valuation,
+        rank.net_profit_cents,
+        rank.upfront_cents,
+        totals.bankroll,
         preferences.maximumExposurePercent,
-        exceptional ? 20 : 10,
       )
-      const limit = Number(
-        (BigInt(totals.bankroll) * BigInt(exposurePercent)) / 100n,
-      )
+      const limit = Math.min(totals.cash, policy.allocationCents)
       if (
         item.price_cents > preferences.maximumPrice ||
         rank.net_profit_cents < preferences.minimumProfit ||
         rank.profit_per_day_cents < preferences.minimumProfitPerDay ||
         rank.upfront_cents > totals.cash ||
-        rank.upfront_cents > limit
+        rank.upfront_cents > limit ||
+        policy.exposurePercent === 0
       )
-        return []
+        return exclude(
+          item.title,
+          rank.upfront_cents > totals.cash
+            ? 'Full upfront cost exceeds available cash; inventory is not spendable.'
+            : rank.upfront_cents > limit || policy.exposurePercent === 0
+              ? `Full upfront cost exceeds the opportunity-dependent ${policy.exposurePercent}% exposure ceiling (or evidence is insufficient).`
+              : 'Below your minimum profit/profit-day or above your maximum purchase price.',
+        )
       return [
         {
           item,
@@ -95,7 +168,8 @@ export function allocation(
           bankrollPercent: totals.bankroll
             ? (100 * rank.upfront_cents) / totals.bankroll
             : 0,
-          exposurePercent,
+          ...policy,
+          allocationCents: limit,
           cashPercent: totals.cash
             ? (100 * rank.upfront_cents) / totals.cash
             : 0,
@@ -104,7 +178,17 @@ export function allocation(
     })
     .sort(
       (a, b) =>
-        (b.rank.score_cents ?? 0) - (a.rank.score_cents ?? 0) ||
+        allocationScore(
+          b.rank.score_cents ?? 0,
+          b.exposurePercent,
+          b.bankrollPercent,
+        ) -
+          allocationScore(
+            a.rank.score_cents ?? 0,
+            a.exposurePercent,
+            a.bankrollPercent,
+          ) ||
+        a.item.marketplace.localeCompare(b.item.marketplace) ||
         a.item.id.localeCompare(b.item.id),
     )
   const suggested = candidates.filter((candidate) => {
@@ -112,5 +196,5 @@ export function allocation(
     remaining -= candidate.upfrontCents
     return true
   })
-  return { totals, candidates, suggested, remaining }
+  return { totals, candidates, suggested, remaining, excluded }
 }

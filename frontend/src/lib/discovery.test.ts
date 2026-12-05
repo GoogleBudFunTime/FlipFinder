@@ -170,4 +170,48 @@ describe('discovery actions', () => {
         filterOpportunities([candidate, second], { ...filters, sort }),
       ).toHaveLength(2)
   })
+  it('revalidates dynamic allocation after cash, actual costs, evidence or personal limits change', () => {
+    const actual = {
+      date: '2026-12-04',
+      price: 5000,
+      delivery: 1000,
+      repairs: 0,
+      other: 0,
+    }
+    expect(() =>
+      confirmPurchase(ledger, candidate, actual, {
+        ...defaultPreferences,
+        maximumExposurePercent: 5,
+      }),
+    ).toThrow('limits')
+    expect(() =>
+      confirmPurchase(
+        ledger,
+        candidate,
+        { ...actual, other: 2000 },
+        defaultPreferences,
+      ),
+    ).toThrow('limits')
+    const stale = structuredClone(candidate)
+    stale.valuation.evidence_as_of = '2000-01-01'
+    expect(() =>
+      confirmPurchase(ledger, stale, actual, defaultPreferences),
+    ).toThrow('limits')
+    const low = structuredClone(candidate)
+    low.valuation.confidence = 'low'
+    low.valuation.asking_count = 10
+    expect(() =>
+      confirmPurchase(ledger, low, { ...actual, other: 1 }, defaultPreferences),
+    ).toThrow('limits')
+    const cashGone = parseLedger({
+      ...ledger,
+      transactions: [
+        ...ledger.transactions,
+        { id: 'w', kind: 'withdrawal', date: actual.date, amount: 95000 },
+      ],
+    })
+    expect(() =>
+      confirmPurchase(cashGone, candidate, actual, defaultPreferences),
+    ).toThrow('limits')
+  })
 })

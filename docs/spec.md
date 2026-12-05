@@ -195,8 +195,9 @@ Facebook repair entry is added. FF-021 is unused.
   asking-market time estimates where supportable; unavailable evidence stays
   unknown. Verify actual deployed outcomes as well as fixture calculations.
 - **Ranking and allocation (FF-025–FF-026):** current score uses confidence,
-  sale/asking evidence mix and effort; allocation has fixed 10% ordinary/20%
-  exceptional caps. Extend documented evidence-based market and capital-efficiency
+  sale/asking evidence mix and effort; allocation now varies with evidence support,
+  selling time, net/daily return and capital required (see `allocation.md`), up to
+  20% with lower user limits enforced. Extend evidence-based market and capital-efficiency
   factors, explain allocation amounts and keep user cash/exposure hard limits.
   Preserve minimum-profit/profit-day/price preferences and recompute per user.
 - **Additional achievements (FF-027):** add Jack of All Trades, Console Yourself,

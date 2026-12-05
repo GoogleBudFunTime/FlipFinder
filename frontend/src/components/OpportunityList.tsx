@@ -218,9 +218,14 @@ export function OpportunityList({
                 </p>
                 <p>
                   Upfront {money(candidate.upfrontCents)} ·{' '}
-                  {candidate.cashPercent.toFixed(1)}% available cash ·
-                  single-item cap {candidate.exposurePercent}% bankroll
+                  {candidate.cashPercent.toFixed(1)}% available cash · actual
+                  item cost {candidate.bankrollPercent.toFixed(1)}% bankroll ·
+                  maximum permitted allocation{' '}
+                  {money(candidate.allocationCents)} (
+                  {candidate.exposurePercent}% policy ceiling, further limited
+                  by cash)
                 </p>
+                <p>{candidate.allocationReason}</p>
                 <details>
                   <summary>Costs, evidence and work</summary>
                   <dl className="opportunity-costs">

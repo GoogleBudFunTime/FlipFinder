@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { allocation, defaultPreferences } from './allocation'
+import {
+  allocation,
+  allocationPolicy,
+  allocationScore,
+  defaultPreferences,
+} from './allocation'
 import { datasetSchema } from './dataset'
 import { parseLedger } from './ledger'
 
@@ -145,5 +150,83 @@ describe('cash-safe allocation', () => {
         maximumExposurePercent: 10,
       }).candidates,
     ).toHaveLength(0)
+  })
+  it('scales exposure with support, time, net/daily return and hard-ceiling cent rounding', () => {
+    const valuation = dataset.valuations[0]
+    const policy = (change = {}, profit = 10000, cost = 6000) =>
+      allocationPolicy({ ...valuation, ...change }, profit, cost, 100000, 20)
+    const ordinary = policy()
+    expect(ordinary.exposurePercent).toBe(7)
+    expect(policy({ verified_sale_count: 10 }).exposurePercent).toBe(20)
+    expect(
+      policy({ confidence: 'low', asking_count: 10 }).exposurePercent,
+    ).toBeLessThan(ordinary.exposurePercent)
+    expect(policy({ selling_days: 30 }).exposurePercent).toBeLessThan(
+      ordinary.exposurePercent,
+    )
+    expect(policy({}, 1000, 10000).exposurePercent).toBeLessThan(
+      ordinary.exposurePercent,
+    )
+    expect(policy({ selling_days: null }).exposurePercent).toBe(0)
+    expect(policy({ category_qualified: false }).exposurePercent).toBe(0)
+    expect(policy({}, -1).exposurePercent).toBe(0)
+    expect(
+      allocationPolicy(
+        { ...valuation, verified_sale_count: 10 },
+        10000,
+        6000,
+        10001,
+        3,
+      ),
+    ).toMatchObject({ exposurePercent: 3, allocationCents: 300 })
+    expect(allocationScore(500, 7, 20)).toBeLessThan(allocationScore(500, 7, 5))
+  })
+  it('explains cash/inventory exclusions and keeps aggregate basket spending within cash', () => {
+    const cashLedger = parseLedger({
+      version: 4,
+      transactions: [ledger.transactions[0]],
+    })
+    const many = datasetSchema.parse({
+      ...dataset,
+      listings: Array.from({ length: 20 }, (_, i) => ({
+        ...dataset.listings[0],
+        id: String(i),
+        url: `https://www.trademe.co.nz/a/listing/${i}`,
+      })),
+      valuations: Array.from({ length: 20 }, (_, i) => ({
+        ...dataset.valuations[0],
+        listing_id: String(i),
+      })),
+      rankings: Array.from({ length: 20 }, (_, i) => ({
+        ...dataset.rankings[0],
+        listing_id: String(i),
+      })),
+    })
+    const result = allocation(many, cashLedger, defaultPreferences)
+    expect(result.candidates).toHaveLength(20)
+    expect(result.suggested).toHaveLength(16)
+    expect(result.remaining).toBe(4000)
+    expect(
+      result.suggested.reduce((sum, item) => sum + item.upfrontCents, 0),
+    ).toBeLessThanOrEqual(result.totals.cash)
+    const tied = parseLedger({
+      ...ledger,
+      transactions: [
+        ledger.transactions[0],
+        { ...ledger.transactions[1], price: 100000 },
+      ],
+    })
+    const none = allocation(dataset, tied, defaultPreferences)
+    expect(none.candidates).toHaveLength(0)
+    expect(none.excluded[0].reason).toContain('available cash')
+    expect(none.totals).toMatchObject({
+      cash: 0,
+      inventoryCapital: 100000,
+      bankroll: 100000,
+    })
+    expect(result.candidates[0].allocationReason).toContain(
+      'not a measured sale probability',
+    )
+    expect(result.candidates[0].allocationCents).toBe(7000)
   })
 })
