@@ -13,10 +13,12 @@ All dates are ISO dates; all money is integer NZD cents. Missing information is
 unknown. Only source-confirmed sales may be imported as verified-sale evidence.
 
 Valuation requires functional goods, explicitly no specialist repair, an exact
-model/specification/condition/category match and a practical category. Categories
-are electronics, cameras, computers, gaming, bicycles, furniture, appliances,
-tools, sports, garden and musical_equipment. Unknown and subjective/speculative
-categories are excluded; this is deliberately narrower than fuzzy title matching.
+model/specification/condition/category match and objective practical goods. Category
+names are not an allowlist: newly evidenced categories may qualify, but subjective,
+speculative, art/decor, luxury-authentication, non-functional or specialist-repair
+goods cannot. Qualification additionally requires supported turnover within 30 days,
+purchase/resale at most $NZ500 and at most ten documented work minutes. Unknown
+functionality/identity stays unknown; titles are not guessed into model identities.
 
 Comparables must be observed within 30 calendar days, never in the future.
 Verified sales also need a nonzero sold price and a sold date in that window.
@@ -31,6 +33,24 @@ assumptions, not empirical claims about marketplace liquidity.
 `valuations` includes source identity, nullable resale cents, separate raw sale and
 asking counts, removed outlier count, confidence, rationale and evidence date.
 Public history informs comparisons; private financial outcomes never enter it.
+Verified-sale observations remain in comparison/history evidence, but are excluded
+from the fetched asking-list inventory and its purchase/ranking candidates.
+
+New v2 publications also retain each matched comparable's source/identity/public
+URL, asking or verified-sale status, actual observed price/date, listed/sold dates
+when known, price-retention and valid-duration flags. Per-source raw evidence counts
+and active exact-match competition remain separate from retained price evidence.
+The price evidence date comes only from retained observations, never a discarded
+outlier. Older v2 publications without these optional fields remain readable.
+
+Time basis/reasons explicitly report the valid dated-sale sample and its limits.
+Same-day sales mean a minimum one day; missing dates or fewer than three retained
+dated sales leave time unknown, including asking-only populations. Listing age and
+disappearance never establish a sale. Bounded asking counts are competition evidence,
+not market-wide popularity/saturation or calibrated demand. No asking-only duration
+is invented without defensible observed demand calibration. The current deployed
+generic/unbranded samples have no exact model identities; this prevents genuine
+matched live valuations and remains unfinished FF-024 acceptance.
 
 ## Full-cost ranking
 

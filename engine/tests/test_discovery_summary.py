@@ -52,6 +52,9 @@ def test_shortlist_counts_current_distinct_candidates_and_selects_best_100(tmp_p
     source.write_text(json.dumps(candidates + [candidates[1], cross] + sales))
     first = publish(tmp_path / "history.sqlite", tmp_path / "out.json", source)
     summary = first["discovery_summary"]
+    assert len(first["listings"]) == 105
+    assert all(x["evidence_kind"] == "asking" for x in first["listings"])
+    assert any(x["evidence_kind"] == "verified_sale" for x in first["valuations"][0]["comparables"])
     assert summary["mode"] == "import"
     assert summary["discovered_links"] is None
     assert summary["verified_observations"] == 107

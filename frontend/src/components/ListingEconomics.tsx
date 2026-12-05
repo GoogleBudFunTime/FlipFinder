@@ -28,7 +28,8 @@ export function ListingEconomics({
   const timeReason =
     freshnessReason ||
     (valuation?.selling_days == null
-      ? 'Insufficient matched sale-duration evidence.'
+      ? (valuation?.time_reason ??
+        'Insufficient matched sale-duration evidence.')
       : '')
   const missingCosts = [
     ['inbound delivery', item.delivery_cents],
@@ -109,6 +110,46 @@ export function ListingEconomics({
         {valuation?.qualification_reason ??
           'Category qualification not recorded; category name alone does not establish suitability.'}
       </p>
+      {valuation?.source_counts && (
+        <p className="economics-evidence">
+          {Object.entries(valuation.source_counts)
+            .map(
+              ([source, counts]) =>
+                `${source}: ${counts.verified_sales} verified sales / ${counts.asking_prices} active asking prices`,
+            )
+            .join(' · ')}
+        </p>
+      )}
+      {valuation?.time_reason && valuation.selling_days != null && (
+        <p className="economics-evidence">{valuation.time_reason}</p>
+      )}
+      {!!valuation?.comparables?.length && (
+        <details>
+          <summary>
+            Public comparable sources ({valuation.comparables.length})
+          </summary>
+          <ul>
+            {valuation.comparables.map((entry) => (
+              <li key={`${entry.marketplace}:${entry.listing_id}`}>
+                <a href={entry.url} target="_blank" rel="noreferrer">
+                  {entry.marketplace} · {entry.listing_id}
+                </a>
+                {' · '}
+                {entry.evidence_kind === 'verified_sale'
+                  ? 'Verified sale'
+                  : 'Active asking price'}{' '}
+                · {money(entry.price_cents)} · observed {entry.observed_on} ·{' '}
+                {entry.retained_for_price
+                  ? 'retained price observation'
+                  : 'not retained for price estimate'}
+                {entry.supports_duration
+                  ? ` · dated sale ${entry.listed_on}–${entry.sold_on}`
+                  : ' · does not establish sale duration'}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   )
 }

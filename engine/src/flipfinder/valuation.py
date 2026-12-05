@@ -44,6 +44,17 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         "selling_days": None,
         "category_qualified": False,
         "qualification_reason": "Unknown identity/functionality or unsuitable goods/repair.",
+        "comparables": [],
+        "source_counts": {
+            source: {"verified_sales": 0, "asking_prices": 0} for source in ("facebook", "trademe")
+        },
+        "active_competitors": 0,
+        "dated_sale_count": 0,
+        "time_basis": "unknown",
+        "time_reason": (
+            "Unknown: no eligible exact-identity dated sale evidence. "
+            "Asking prices and listing age do not establish sale duration."
+        ),
     }
     if not eligible(item):
         return result
@@ -82,43 +93,84 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
     ]
     result["verified_sale_count"] = len(sales)
     result["asking_count"] = len(asks)
+    result["active_competitors"] = len(asks)
+    for source in result["source_counts"]:
+        result["source_counts"][source] = {
+            "verified_sales": sum(
+                x.marketplace == source
+                and x.evidence_kind == "verified_sale"
+                and bool(x.sold_price_cents)
+                for x in matched.values()
+            ),
+            "asking_prices": sum(
+                x.marketplace == source and x.evidence_kind == "asking" and bool(x.price_cents)
+                for x in matched.values()
+            ),
+        }
     values = sales if len(sales) >= 3 else asks
     minimum = 3 if len(sales) >= 3 else 5
-    if not values:
-        result["reason"] = "No fresh exact-model/specification/condition comparables."
-        return result
-    centre = median(values)
+    centre = median(values) if values else 0
     retained = [value for value in values if centre <= value * 2 and value * 2 <= centre * 3]
     result["outliers_removed"] = len(values) - len(retained)
-    if len(retained) < minimum:
-        result["reason"] = f"Too few comparables after outlier filtering (need {minimum})."
-        return result
     verified = len(sales) >= 3
+    price_evidence = [
+        x
+        for x in matched.values()
+        if (x.evidence_kind == "verified_sale") == verified
+        and (x.sold_price_cents if verified else x.price_cents) in retained
+    ]
+    dated_evidence = [
+        x
+        for x in price_evidence
+        if verified and x.listed_on and x.sold_on and x.listed_on <= x.sold_on
+    ]
     durations = (
-        sorted(
-            max(1, (x.sold_on - x.listed_on).days)
-            for x in matched.values()
-            if x.evidence_kind == "verified_sale"
-            and x.listed_on
-            and x.sold_on
-            and x.listed_on <= x.sold_on
-            and x.sold_price_cents in retained
-        )
-        if verified
-        else []
+        sorted(max(1, (x.sold_on - x.listed_on).days) for x in dated_evidence) if verified else []
     )
     if len(durations) >= 3:
         result["selling_days"] = durations[(len(durations) * 3 - 1) // 4]
+        result["time_basis"] = "verified_sale_durations"
+    result["dated_sale_count"] = len(durations)
+    result["time_reason"] = (
+        (
+            f"75th-percentile duration from {len(durations)} retained dated verified sales; "
+            "same-day minimum one day."
+            if result["selling_days"] is not None
+            else f"Unknown: need three retained dated verified sales; {len(durations)} available."
+        )
+        + f" {len(asks)} active asking competitors in this bounded exact-match sample; "
+        "not a market-wide popularity, saturation or sale-probability measurement. "
+        "Active listing age/disappearance is not a verified sale."
+    )
+    result["comparables"] = [
+        {
+            "listing_id": x.id,
+            "marketplace": x.marketplace,
+            "url": x.url,
+            "evidence_kind": x.evidence_kind,
+            "price_cents": x.sold_price_cents
+            if x.evidence_kind == "verified_sale"
+            else x.price_cents,
+            "observed_on": x.observed_on.isoformat(),
+            "listed_on": x.listed_on.isoformat() if x.listed_on else None,
+            "sold_on": x.sold_on.isoformat() if x.sold_on else None,
+            "retained_for_price": x in price_evidence,
+            "supports_duration": x in dated_evidence,
+        }
+        for x in sorted(matched.values(), key=lambda x: (x.marketplace, x.id))
+    ]
+    if not values:
+        result["reason"] = "No fresh exact-model/specification/condition comparables."
+        return result
+    if len(retained) < minimum:
+        result["reason"] = f"Too few comparables after outlier filtering (need {minimum})."
+        return result
     basis = "verified sales less 10%" if verified else "asking prices less 20%; not verified sales"
     result.update(
         resale_cents=median(retained) * (90 if verified else 80) // 100,
         confidence="medium" if verified else "low",
         reason=f"{len(retained)} {basis}; exact identity and condition, 30-day evidence window.",
-        evidence_as_of=max(
-            x.observed_on
-            for x in matched.values()
-            if (x.evidence_kind == "verified_sale") == verified
-        ).isoformat(),
+        evidence_as_of=max(x.observed_on for x in price_evidence).isoformat(),
     )
     # A category name cannot establish demand or cheap, quick turnover.
     result["category_qualified"] = bool(

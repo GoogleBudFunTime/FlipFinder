@@ -139,3 +139,73 @@ def test_new_category_needs_objective_cheap_quick_evidence_not_a_name():
         )["resale_cents"]
         is None
     )
+
+
+def test_retained_provenance_sources_outliers_and_dated_sales_are_distinct():
+    sales = [
+        x.model_copy(
+            update={
+                "listed_on": TODAY - timedelta(days=days),
+                "observed_on": TODAY - timedelta(days=2),
+            }
+        )
+        for x, days in zip(evidence([20000, 21000, 22000]), [0, 5, 9], strict=True)
+    ]
+    outlier = listing(
+        "outlier",
+        marketplace="facebook",
+        url="https://www.facebook.com/marketplace/item/42",
+        evidence_kind="verified_sale",
+        sold_price_cents=1000000,
+        sold_on=TODAY,
+        listed_on=TODAY - timedelta(days=100),
+    )
+    ask = listing(
+        "ask",
+        marketplace="facebook",
+        url="https://www.facebook.com/marketplace/item/43",
+        price_cents=19000,
+    )
+    result = value_listing(listing(), sales + [outlier, ask, ask, listing()], TODAY)
+    assert result["evidence_as_of"] == (TODAY - timedelta(days=2)).isoformat()
+    assert result["verified_sale_count"] == 4
+    assert result["active_competitors"] == 1
+    assert result["dated_sale_count"] == 3
+    assert result["time_basis"] == "verified_sale_durations"
+    assert result["selling_days"] == 9
+    assert result["source_counts"] == {
+        "facebook": {"verified_sales": 1, "asking_prices": 1},
+        "trademe": {"verified_sales": 3, "asking_prices": 0},
+    }
+    records = {x["listing_id"]: x for x in result["comparables"]}
+    assert len(records) == 5
+    assert "target" not in records
+    assert records["outlier"]["retained_for_price"] is False
+    assert records["outlier"]["supports_duration"] is False
+    assert records["ask"]["retained_for_price"] is False
+    assert records["0"]["supports_duration"] is True
+    assert records["0"]["url"] == sales[0].url
+    assert "not a market-wide" in result["time_reason"]
+    assert value_listing(listing(), list(reversed(sales + [outlier, ask])), TODAY) == result
+
+
+def test_asking_competition_never_becomes_sale_time_and_invalid_dates_do_not_help():
+    asks = evidence([20000] * 5, False)
+    result = value_listing(listing(), asks, TODAY)
+    assert result["resale_cents"] == 16000
+    assert result["selling_days"] is None
+    assert result["time_basis"] == "unknown"
+    assert result["active_competitors"] == 5
+    assert result["dated_sale_count"] == 0
+    assert all(
+        x["retained_for_price"] and not x["supports_duration"] for x in result["comparables"]
+    )
+    sales = [
+        x.model_copy(update={"listed_on": TODAY - timedelta(days=7)}) for x in evidence([20000] * 3)
+    ]
+    sales[0] = sales[0].model_copy(update={"listed_on": TODAY + timedelta(days=1)})
+    result = value_listing(listing(), sales, TODAY)
+    assert result["selling_days"] is None
+    assert result["dated_sale_count"] == 2
+    same_day = [x.model_copy(update={"listed_on": TODAY}) for x in sales]
+    assert value_listing(listing(), same_day, TODAY)["selling_days"] == 1

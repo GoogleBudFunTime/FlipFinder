@@ -770,3 +770,34 @@
   consecutive hosted daily publications and actual evidence-qualified mixed-market
   yield are not. Continue with FF-024's comparable-evidence gaps before revisiting
   the dependent live ranking acceptance in FF-025.
+
+## Session 33 — 2026-12-05 — FF-024 comparable provenance and time limits
+
+- Published exact-match comparable IDs, public URLs, actual asking/sold prices,
+  observation/listed/sold dates and separate price-retention/duration-support flags.
+  Source counts include outliers; retained-price basis and counts remain separate.
+  A discarded newer outlier can no longer refresh an older retained estimate date.
+- Selling-time explanation exposes the retained dated-sale sample, conservative
+  75th percentile, same-day minimum and bounded active asking competition. Missing
+  dated sales remain unknown; listing age/disappearance never proves a sale. No
+  market-wide popularity, saturation or sale probability is invented.
+- Verified-sale history remains available to valuations but no longer appears as
+  active fetched asking stock. Optional reader fields preserve older publications.
+  Public comparable links are validated at the reader boundary and keyboard-native
+  disclosure keeps their provenance inspectable.
+- Checks: 30 focused engine valuation/ranking/summary/publication tests passed,
+  including source-ID deduplication, cross-source/outlier provenance, invalid/same-
+  day durations, asking-only unknown time and sold-evidence/listing separation.
+  Ten focused frontend reader/component tests, production build, ESLint, Ruff and
+  formatting passed. Real Python publications with 105 asking candidates/37 exact
+  comparables and six asking-only records loaded in the frontend.
+- Browser `/`: keyboard comparable disclosure, source/basis/date labels, known and
+  unknown durations at 1440x900, 390x844 and 320x844, both themes, no overflow.
+  Screenshots `/tmp/opencode/ff024-{sources,unknown}-{width}-{theme}.png`; inspected
+  320px dark sources and desktop light unknowns. Restored actual data; console clean.
+- Bounded live check: Trade Me listing 5788807519 returned HTTP 200; Product metadata
+  had no model/brand/specifications and no explicit model label. Existing hosted
+  records likewise lack exact identities. This does not establish a live comparable
+  search or calibrated asking-only turnover estimate. FF-024 stays false: genuine
+  model-aware live comparable collection, defensible broader demand/time modelling
+  and deployed non-null estimates remain required. Next: FF-025 ranking refinements.

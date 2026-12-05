@@ -135,7 +135,11 @@ def publish(
             else "not_imported"
             for market in ["facebook", "trademe"]
         },
-        "listings": [{**item.model_dump(mode="json"), "aliases": urls} for item, urls in groups],
+        "listings": [
+            {**item.model_dump(mode="json"), "aliases": urls}
+            for item, urls in groups
+            if item.evidence_kind == "asking"
+        ],
         "valuations": valuations,
         "rankings": sorted(
             [

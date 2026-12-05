@@ -124,4 +124,57 @@ describe('visible fetched listing economics', () => {
       expect(html).toContain('Unknown')
     }
   })
+  it('shows source/basis/date provenance and validates links at the dataset boundary', () => {
+    const data = fixture()
+    const comparable = {
+      listing_id: '42',
+      marketplace: 'facebook',
+      url: 'https://www.facebook.com/marketplace/item/42',
+      evidence_kind: 'asking',
+      price_cents: 10000,
+      observed_on: today,
+      listed_on: null,
+      sold_on: null,
+      retained_for_price: false,
+      supports_duration: false,
+    }
+    const extended = {
+      ...data,
+      valuations: [
+        {
+          ...data.valuations[0],
+          comparables: [comparable],
+          source_counts: {
+            trademe: { verified_sales: 3, asking_prices: 0 },
+            facebook: { verified_sales: 0, asking_prices: 1 },
+          },
+          time_reason:
+            '75th-percentile dated sale sample; bounded competition, not measured probability.',
+        },
+      ],
+    }
+    const parsed = datasetSchema.parse(extended)
+    const html = renderToStaticMarkup(<FetchedListings dataset={parsed} />)
+    expect(html).toContain('Public comparable sources (1)')
+    expect(html).toContain('trademe: 3 verified sales / 0 active asking prices')
+    expect(html).toContain('not retained for price estimate')
+    expect(html).toContain('does not establish sale duration')
+    expect(html).toContain(comparable.url)
+    expect(
+      datasetSchema.safeParse({
+        ...extended,
+        valuations: [
+          {
+            ...extended.valuations[0],
+            comparables: [
+              {
+                ...comparable,
+                url: 'https://evil.example/marketplace/item/42',
+              },
+            ],
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
 })

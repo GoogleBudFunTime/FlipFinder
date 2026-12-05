@@ -97,6 +97,32 @@ const legacyDatasetSchema = z.object({
 })
 const cents = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 export const valuationSchema = z.object({
+  comparables: z
+    .array(
+      z.object({
+        listing_id: z.string().min(1),
+        marketplace: z.enum(['facebook', 'trademe']),
+        url: legacyDatasetSchema.shape.listings.element.shape.url,
+        evidence_kind: z.enum(['asking', 'verified_sale']),
+        price_cents: cents,
+        observed_on: z.iso.date(),
+        listed_on: z.iso.date().nullable(),
+        sold_on: z.iso.date().nullable(),
+        retained_for_price: z.boolean(),
+        supports_duration: z.boolean(),
+      }),
+    )
+    .optional(),
+  source_counts: z
+    .record(
+      z.enum(['facebook', 'trademe']),
+      z.object({ verified_sales: cents, asking_prices: cents }),
+    )
+    .optional(),
+  active_competitors: cents.optional(),
+  dated_sale_count: cents.optional(),
+  time_basis: z.enum(['unknown', 'verified_sale_durations']).optional(),
+  time_reason: z.string().optional(),
   category_qualified: z.boolean().optional(),
   qualification_reason: z.string().optional(),
   listing_id: z.string().min(1),
