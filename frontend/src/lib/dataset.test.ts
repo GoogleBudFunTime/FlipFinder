@@ -12,6 +12,41 @@ const empty = {
 }
 
 describe('public discovery contract', () => {
+  it('validates persistent catalogue coverage without treating it as a complete scan', () => {
+    const catalogue = {
+      as_of: empty.generated_at,
+      categories_discovered: 25,
+      pages_visited: 3,
+      pages_pending: 30,
+      pages_failed: 1,
+      details_visited: 4,
+      details_pending: 40,
+      details_failed: 2,
+    }
+    const publication = {
+      ...empty,
+      schema_version: 2,
+      source_status: 'partial',
+      valuations: [],
+      source_reports: [
+        {
+          marketplace: 'trademe',
+          status: 'partial',
+          attempted_at: empty.generated_at,
+          last_success_at: null,
+          count: 4,
+          message: 'Resumable catalogue probe',
+          catalogue,
+        },
+      ],
+    }
+    expect(
+      datasetSchema.parse(publication).source_reports[0].catalogue,
+    ).toEqual(catalogue)
+    expect(datasetSchema.parse(publication).last_scan_completed_at).toBeNull()
+    publication.source_reports[0].catalogue.pages_pending = -1
+    expect(datasetSchema.safeParse(publication).success).toBe(false)
+  })
   it('reads the engine-generated public dataset', () => {
     const publication = JSON.parse(
       readFileSync(

@@ -4,12 +4,15 @@ import os
 import re
 from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
+from time import monotonic
 from urllib.parse import quote, urlparse
 
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Page, async_playwright
 
 from flipfinder.models import CategoryReport, CollectionResult, Listing, SourceReport
+from flipfinder.sources.catalogue import ROOT, Catalogue, catalogue_url
 
 CATEGORIES = {
     "electronics": ("electronics-photography", "electronics"),
@@ -38,6 +41,8 @@ SEEDS = {
     },
 }
 MAX_DETAILS_PER_CATEGORY = 10
+CATALOGUE_PAGE_BUDGET = 12
+CATALOGUE_DETAIL_BUDGET = 80
 NZ_REGIONS = (
     "auckland",
     "northland",
@@ -252,6 +257,205 @@ def parse_trademe_dom(url: str, text: str, fields: dict, category: str) -> Listi
     )
 
 
+async def read_listing(page: Page, marketplace: str, url: str, category: str) -> Listing | None:
+    text = await navigate(page, url)
+    await page.locator("h1").first.wait_for(state="visible", timeout=10000)
+    documents = [
+        json.loads(x)
+        for x in await page.locator('script[type="application/ld+json"]').all_text_contents()
+    ]
+    if marketplace == "trademe" and not products(documents):
+        await page.locator(".tm-koru-buy-now__buy-now-price").wait_for(
+            state="visible", timeout=10000
+        )
+        text = await page.locator("body").inner_text(timeout=10000)
+        check_access(200, page.url, text)
+        fields = await page.evaluate("""()=>({
+            title:document.querySelector('h1')?.textContent.trim(),
+            price:document.querySelector('.tm-koru-buy-now__buy-now-price')?.textContent.trim(),
+            description:document.querySelector('.tm-koru-listing-description__content')?.innerText,
+            images:[...new Set([...document.querySelectorAll('tm-gallery img')]
+            .map(x=>x.src).filter(x=>x.startsWith('https://trademe.tmcdn.co.nz/photoserver/full/')))]
+        })""")
+        return parse_trademe_dom(page.url, text, fields, category)
+    description = ""
+    if (
+        marketplace == "trademe"
+        and await page.locator(".tm-marketplace-listing-body__item-description").count()
+    ):
+        description = await page.locator(
+            ".tm-marketplace-listing-body__item-description"
+        ).inner_text()
+    shipping = re.search(
+        r"Shipping from \$[\d,.]+|Free shipping nationwide|Pick-up only", text, re.I
+    )
+    return parse_product(
+        marketplace,
+        page.url,
+        documents,
+        description,
+        shipping[0] if shipping else "",
+        category=category,
+    )
+
+
+async def collect_catalogue(page: Page, database: Path) -> tuple[list[Listing], list, dict]:
+    catalogue = Catalogue(database)
+    result = []
+    coverage = []
+    now = datetime.now(UTC)
+    blocked = False
+    deadline = monotonic() + 18 * 60
+    try:
+        for slot in range(CATALOGUE_PAGE_BUDGET):
+            if monotonic() >= deadline:
+                break
+            task = catalogue.next("page", slot, now)
+            if task is None:
+                break
+            url, category = task
+            status, message, discovered = "success", "Public catalogue page inspected.", 0
+            try:
+                await navigate(page, url)
+                selector = 'a[href*="/a/marketplace/"]'
+                await page.locator(selector).first.wait_for(state="attached", timeout=15000)
+                links = await page.locator(selector).evaluate_all(
+                    "(nodes)=>nodes.map(a=>({url:a.href,label:a.textContent.trim()}))"
+                )
+                parent = urlparse(url).path.rstrip("/")
+                actual = catalogue_url(page.url)
+                if actual is None:
+                    raise ValueError("Redirect left permitted catalogue routes.")
+                actual_parent = urlparse(actual).path
+                for link in links:
+                    target = catalogue_url(link["url"])
+                    if target is None:
+                        continue
+                    path = urlparse(target).path
+                    if re.search(r"/listing/[0-9]+$", path):
+                        if path.startswith(parent + "/") or actual_parent.startswith(
+                            "/a/marketplace/s/"
+                        ):
+                            catalogue.add(
+                                target,
+                                "detail",
+                                path.split("/listing/")[0].removeprefix("/a/marketplace/"),
+                            )
+                            discovered += 1
+                    elif (
+                        path.startswith(parent + "/") and path.count("/") == parent.count("/") + 1
+                    ) or (
+                        path.startswith(
+                            "/a/marketplace/s/" + category.removeprefix("s/").split("/")[0] + "-"
+                        )
+                        and not urlparse(target).query
+                    ):
+                        catalogue.add(target, "page", path.removeprefix("/a/marketplace/"))
+                next_links = await page.locator(
+                    'a[rel="next"], a[aria-label^="Next page"], a[aria-label="Next"], '
+                    'a[aria-label="Go to page Next"], a[aria-label="Go to next page"]'
+                ).evaluate_all("(nodes)=>nodes.map(a=>a.href)")
+                for href in next_links:
+                    target = catalogue_url(href)
+                    if target and target != url and urlparse(target).path == actual_parent:
+                        catalogue.add(target, "page", category)
+                if (
+                    url != ROOT
+                    and not discovered
+                    and not next_links
+                    and not any(
+                        catalogue_url(link["url"])
+                        and urlparse(link["url"]).path.startswith(parent + "/")
+                        for link in links
+                    )
+                ):
+                    status, message = (
+                        "error",
+                        "No recognised results or child categories; not an empty-market claim.",
+                    )
+            except AccessBlocked:
+                status, message, blocked = (
+                    "blocked",
+                    "Access denial; stopped catalogue traversal.",
+                    True,
+                )
+            except (PlaywrightError, ValueError, RuntimeError, KeyError, TypeError):
+                status, message = (
+                    "error",
+                    "Unsupported catalogue page; progress retained for later inspection.",
+                )
+            catalogue.finish(url, status, message, now)
+            coverage.append(
+                CategoryReport(
+                    category=category,
+                    status=status,
+                    discovered=discovered,
+                    visited=0,
+                    count=0,
+                    message=message,
+                )
+            )
+            if blocked:
+                break
+        if not blocked:
+            for slot in range(CATALOGUE_DETAIL_BUDGET):
+                if monotonic() >= deadline:
+                    break
+                task = catalogue.next("detail", slot, now)
+                if task is None:
+                    break
+                url, category = task
+                status, message = "success", "Fresh public fixed-price observation."
+                item = None
+                try:
+                    item = await read_listing(page, "trademe", url, category)
+                    if item is None:
+                        status, message = "error", "No supported NZD fixed-price observation."
+                except AccessBlocked:
+                    status, message, blocked = (
+                        "blocked",
+                        "Access denial; stopped all further details.",
+                        True,
+                    )
+                except (PlaywrightError, ValueError, RuntimeError, KeyError, TypeError):
+                    status, message = (
+                        "error",
+                        "Detail unsupported; no price, condition or cost invented.",
+                    )
+                if item:
+                    result.append(item)
+                catalogue.finish(url, status, message, now)
+                coverage.append(
+                    CategoryReport(
+                        category=category,
+                        status=status,
+                        discovered=0,
+                        visited=1,
+                        count=int(item is not None),
+                        message=message,
+                    )
+                )
+                if blocked:
+                    break
+        grouped = {}
+        for report in coverage:
+            previous = grouped.get(report.category)
+            if previous is None:
+                grouped[report.category] = report
+                continue
+            previous.discovered += report.discovered
+            previous.visited += report.visited
+            previous.count += report.count
+            if report.status != "success":
+                previous.status = report.status
+                previous.message = report.message
+            if previous.status == "error" and previous.count:
+                previous.status = "partial"
+        return result, list(grouped.values()), catalogue.summary()
+    finally:
+        catalogue.close()
+
+
 async def collect_source(
     page: Page, marketplace: str
 ) -> tuple[list[Listing], list[CategoryReport]]:
@@ -298,53 +502,8 @@ async def collect_source(
                 Listing.marketplace_url(url)
                 seen.add(url)
                 visited += 1
-                text = await navigate(page, url)
                 try:
-                    await page.locator("h1").first.wait_for(state="visible", timeout=10000)
-                    documents = [
-                        json.loads(x)
-                        for x in await page.locator(
-                            'script[type="application/ld+json"]'
-                        ).all_text_contents()
-                    ]
-                    if marketplace == "trademe" and not products(documents):
-                        await page.locator(".tm-koru-buy-now__buy-now-price").wait_for(
-                            state="visible", timeout=10000
-                        )
-                        text = await page.locator("body").inner_text(timeout=10000)
-                        check_access(200, page.url, text)
-                        fields = await page.evaluate("""()=>({
-                            title:document.querySelector('h1')?.textContent.trim(),
-                            price:document.querySelector('.tm-koru-buy-now__buy-now-price')?.textContent.trim(),
-                            description:document.querySelector('.tm-koru-listing-description__content')?.innerText,
-                            images:[...new Set([...document.querySelectorAll('tm-gallery img')]
-                            .map(x=>x.src).filter(x=>x.startsWith('https://trademe.tmcdn.co.nz/photoserver/full/')))]
-                        })""")
-                        item = parse_trademe_dom(page.url, text, fields, category)
-                    else:
-                        description = ""
-                        if (
-                            marketplace == "trademe"
-                            and await page.locator(
-                                ".tm-marketplace-listing-body__item-description"
-                            ).count()
-                        ):
-                            description = await page.locator(
-                                ".tm-marketplace-listing-body__item-description"
-                            ).inner_text()
-                        shipping = re.search(
-                            r"Shipping from \$[\d,.]+|Free shipping nationwide|Pick-up only",
-                            text,
-                            re.I,
-                        )
-                        item = parse_product(
-                            marketplace,
-                            page.url,
-                            documents,
-                            description,
-                            shipping[0] if shipping else "",
-                            category=category,
-                        )
+                    item = await read_listing(page, marketplace, url, category)
                 except (PlaywrightError, ValueError, KeyError, TypeError):
                     check_access(200, page.url, await page.locator("body").inner_text(timeout=5000))
                     status = "partial"
@@ -384,7 +543,7 @@ async def collect_source(
     return result, coverage
 
 
-async def collect() -> CollectionResult:
+async def collect(database: Path) -> CollectionResult:
     listings = []
     reports = []
     async with async_playwright() as playwright:
@@ -404,13 +563,21 @@ async def collect() -> CollectionResult:
                     page = await context.new_page()
                     if marketplace == "facebook":
                         await sign_in_facebook(page)
-                    found, coverage = await collect_source(page, marketplace)
+                    catalogue = None
+                    if marketplace == "trademe":
+                        found, coverage, catalogue = await collect_catalogue(page, database)
+                    else:
+                        found, coverage = await collect_source(page, marketplace)
                     listings.extend(found)
                     status = (
                         "blocked"
                         if any(x.status == "blocked" for x in coverage)
                         else "partial"
                         if any(x.status != "success" for x in coverage)
+                        or (
+                            catalogue
+                            and (catalogue["pages_pending"] or catalogue["details_pending"])
+                        )
                         else "success"
                         if found
                         else "error"
@@ -425,6 +592,7 @@ async def collect() -> CollectionResult:
                             else None,
                             count=len(found),
                             coverage=coverage,
+                            catalogue=catalogue,
                             message=(
                                 "Login or access denial; stopped. "
                                 "Use an authorised export until permitted access is available."

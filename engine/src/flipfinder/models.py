@@ -92,6 +92,19 @@ class SourceReport(BaseModel):
     count: int = Field(ge=0)
     message: str
     coverage: list[CategoryReport] = Field(default_factory=list)
+    catalogue: "CatalogueCoverage | None" = None
+
+
+class CatalogueCoverage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    as_of: str
+    categories_discovered: int = Field(ge=0)
+    pages_visited: int = Field(ge=0)
+    pages_pending: int = Field(ge=0)
+    pages_failed: int = Field(ge=0)
+    details_visited: int = Field(ge=0)
+    details_pending: int = Field(ge=0)
+    details_failed: int = Field(ge=0)
 
 
 class CollectionResult(BaseModel):

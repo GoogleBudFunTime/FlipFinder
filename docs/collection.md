@@ -7,13 +7,23 @@ dataset artifact without scraping. The site links to both workflows
 and shows per-source attempt/success times, counts, outcome messages and raw
 listing evidence separately from cash-safe recommendations.
 
-Owner-authorised scope covers electronics/photography, cameras, computers, gaming,
-bicycles, furniture, appliances, tools, sports, garden, musical equipment,
-clothing/fashion, toys/models and books, using the exact category URLs
-and corresponding Facebook Auckland searches in
-`engine/src/flipfinder/sources/collector.py`. Each category checks its first public
-results page and up to 10 fixed-price detail links (140 per source). Duplicate links are visited
-once across categories. This is bounded coverage, not all marketplace inventory.
+Owner-authorised Trade Me scope starts at `https://www.trademe.co.nz/a/marketplace`
+and follows discovered child categories and observed same-category next-page links.
+Motors, property, jobs, services and non-catalogue navigation are excluded. The
+private history SQLite artifact also stores a deduplicated catalogue page/detail
+frontier, so later runs resume pending work instead of returning to fourteen fixed
+searches. Budgets are 12 catalogue pages and 80 detail pages, with an 18-minute
+Trade Me traversal deadline checked between navigations. New and seven-day-old
+tasks share capacity: every fourth slot prefers refreshes, others prefer unseen
+tasks. Failed/blocked tasks are retained and eligible for a later scheduled refresh;
+there is no immediate retry. Cumulative queue counts expose inspected, pending and
+failed pages/details and their report date; this is not complete-market coverage or
+fresh daily yield. Root/child pagination can change while a sweep is in progress.
+
+Facebook retains the fourteen Auckland searches in `sources/collector.py`, first
+page and up to ten details each (140 details). It is independent of the Trade Me
+frontier. Catalogue discovery includes unsuitable categories; valuation excludes
+unsuitable goods after discovery instead of using a collection allowlist.
 Requests are sequential with two-second minimum spacing, 30-second navigation
 timeouts, fresh unauthenticated contexts and no retries. A page-format error is
 reported per category, preserving other verified observations; access denial stops
@@ -45,7 +55,7 @@ Facebook at its login redirect. Fixture support for Facebook product metadata
 does not establish successful authenticated Facebook listing collection. FF-003
 must remain incomplete until its full live acceptance is established.
 
-Category coverage exposes discovered fixed-price links, detail pages visited,
+Category coverage exposes discovered listing links, detail pages visited,
 verified NZ listings and outcome messages. Category names are not a valuation allowlist:
 new categories qualify only through the same objective evidence. Explicit art/decor,
 luxury/authentication, collectible/speculative and nonfunctional/specialist-repair goods

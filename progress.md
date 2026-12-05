@@ -836,3 +836,34 @@
   authentication is unavailable for hosted private artifact inspection. All feasible
   scoped changes above are committed/pushed separately; do not mark these five
   complete or invent market evidence to exhaust the feature list.
+
+## Session 35 — 2026-12-05 — FF-028 resumable catalogue discovery
+
+- Owner approved catalogue-to-profit scope: all Trade Me Marketplace product
+  branches, excluding Motors/property/jobs/services, then evidence/profit filtering.
+  Recorded scope in specification/instructions and added FF-028 without changing
+  existing acceptance steps. Developer-site guidance does not support assuming a
+  buyer-side/personal price-monitoring API account; used authorised public pages.
+- Trade Me now persists deduplicated category/page/detail tasks in the private
+  history SQLite artifact. It discovers root/descendant categories and observed
+  next links, including legacy category redirects and case-sensitive pagination.
+  Tracking parameters are removed from detail URLs; unrelated routes/queries and
+  credentials are rejected. Budgets: 12 pages, 80 details, 18 minutes checked between
+  navigations; unseen work and seven-day refreshes share capacity. Denials stop.
+- Publication includes optional cumulative category/page/detail pending/inspected/
+  failed counts. Dashboard distinguishes these from daily fresh yield and completed
+  scans. Unsupported auctions/prices remain unsupported, not fabricated purchases.
+- Checks: 75 engine tests passed before final live-format corrections; focused queue
+  tests passed afterward, Ruff passed. Seven reader tests, build and ESLint passed.
+  Queue tests cover restart, deduplication, refresh, scope/malformed URL rejection,
+  observed pagination, partial failure and denial stops. Existing source tests pass.
+- Initial live probe exposed legacy redirects/tracking links; corrected handling
+  from inspected public markup. Fresh isolated probe: 64 category paths, three
+  inspected pages, 63 pending pages, four attempted details (one supported, three
+  unsupported), 116 pending details. Real output loaded in the reader; scan timestamp
+  remained null. This is frontier discovery, not proof of an entire catalogue sweep.
+- Browser `/`: coverage at 1440x900, 390x844 and 320x844, both themes; no overflow,
+  keyboard coverage disclosure and zero console errors. Screenshots
+  `/tmp/opencode/ff028-coverage-{width}-{theme}.png`, 320px dark inspected. Restored
+  actual dataset; no private profile writes. FF-028 passes its incremental-coverage
+  acceptance. Next: identities/targeted comparables and independent net-profit views.

@@ -32,7 +32,7 @@ def main() -> None:
         args.database,
         args.output,
         args.input,
-        collection=asyncio.run(collect()) if args.collect else None,
+        collection=asyncio.run(collect(args.database)) if args.collect else None,
     )
     print(f"Published {len(result['listings'])} listings; status={result['source_status']}")
     for report in result["source_reports"]:

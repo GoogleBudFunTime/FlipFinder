@@ -15,12 +15,14 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
     >
       <h2 id="fetch-title">Marketplace fetching</h2>
       <p>
-        Daily GitHub Actions fetch at 17:17 UTC across electronics, cameras,
-        computers, gaming, bicycles, furniture, appliances, tools, sports,
-        garden, musical equipment, clothing, toys and books. Each category
-        checks its first public results page, up to 10 fixed-price listings (140
-        details per source). Coverage and access outcomes are shown below; these
-        are source observations, not guaranteed profits.
+        Daily GitHub Actions fetch at 17:17 UTC. Trade Me discovers Marketplace
+        categories and follows public pagination using a persistent queue: up to
+        12 catalogue pages and 80 product details per run. Facebook uses 14
+        bounded searches with up to 10 details each. Catalogue coverage is
+        incremental, not a claim that every product was checked today. Only
+        supported NZD fixed-price observations can be assessed; auctions without
+        a purchase price remain unsupported. Source observations are not
+        guaranteed profits.
       </p>
       <div className="form-actions">
         <a
@@ -150,6 +152,25 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
                           )
                         : 'not yet available'}
                     </p>
+                    {report.catalogue && (
+                      <div>
+                        <h3>Trade Me catalogue coverage</h3>
+                        <p>
+                          {report.catalogue.categories_discovered} category
+                          paths discovered · {report.catalogue.pages_visited}{' '}
+                          pages inspected · {report.catalogue.pages_pending}{' '}
+                          pages pending · {report.catalogue.pages_failed} page
+                          failures.
+                        </p>
+                        <p>
+                          {report.catalogue.details_visited} supported details
+                          inspected · {report.catalogue.details_pending} details
+                          pending · {report.catalogue.details_failed}{' '}
+                          unsupported or failed details. These cumulative queue
+                          counts are not new daily listings or verified sales.
+                        </p>
+                      </div>
+                    )}
                     {report.coverage.length > 0 && (
                       <details>
                         <summary>
@@ -163,9 +184,9 @@ export function CollectionStatus({ dataset }: { dataset: Dataset }) {
                                   {coverage.category} · {coverage.status}
                                 </strong>
                                 <p>
-                                  {coverage.discovered} fixed-price links
-                                  discovered · {coverage.visited} detail pages
-                                  visited · {coverage.count} verified listings
+                                  {coverage.discovered} listing links discovered
+                                  · {coverage.visited} detail pages visited ·{' '}
+                                  {coverage.count} verified listings
                                 </p>
                                 <p>{coverage.message}</p>
                               </div>

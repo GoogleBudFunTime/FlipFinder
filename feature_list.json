@@ -300,5 +300,17 @@
       "Test boundary values, missing legacy categories, losses, break-even sales, same-day chronology, repeat evaluation, ledger edits and backup/import; preserve existing nine achievement IDs and documented correction/revocation behaviour."
     ],
     "passes": true
+  },
+  {
+    "id": "FF-028",
+    "category": "collection",
+    "description": "Discover the Trade Me Marketplace catalogue incrementally through a persistent category, pagination and product frontier rather than a fixed product-category seed list.",
+    "steps": [
+      "Discover category links from the public Marketplace root and descendants, follow observed same-category next-page links and persist deduplicated progress in the private history database; exclude Motors, property, jobs, services and non-catalogue navigation.",
+      "Apply explicit page/detail/time budgets, resume pending work and refresh old observations without repeatedly restarting at the first results pages; validate queued URLs and stop on denials or challenges.",
+      "Report discovered, inspected, pending and failed catalogue pages/details with dates; distinguish cumulative frontier coverage from fresh daily yield and never interpret incomplete coverage or disappearance as a sale.",
+      "Verify restart, pagination, deduplication, refresh scheduling, malformed/out-of-scope URLs, partial failure and denial stops; check live category discovery, publication/reader compatibility and responsive coverage states. Do not claim the entire catalogue is covered until measured."
+    ],
+    "passes": true
   }
 ]

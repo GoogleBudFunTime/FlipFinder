@@ -39,7 +39,8 @@
 - No server-enforced privacy is possible with a static local profile.
 - Never export private finances, messages, credentials, cookies or browser state.
 - Never print authentication state or secrets to workflow logs.
-- Collection is bounded to the documented public seeds. Show actual per-source
+- Collection is bounded to the documented public catalogue root/descendants,
+  pagination and comparable searches, plus Facebook seeds. Show actual per-source
   outcomes; blocked access or unknown evidence must not become successful scans
   or fabricated recommendations.
 - Imports and rebuilds must never claim a completed live scan.

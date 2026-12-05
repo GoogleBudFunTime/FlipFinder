@@ -158,6 +158,23 @@ verification based on local mocks/builds. Feature entries pass only with evidenc
 
 ## Open questions before affected features
 
+### Catalogue-to-profit expansion (owner approved 2026-12-05)
+
+Trade Me discovery now targets the entire Marketplace category hierarchy rather
+than fourteen chosen seeds. Motors, property, jobs and services are outside this
+scope. FF-028 tracks resumable, bounded category/page/detail coverage; coverage is
+incremental and must be measured, not called a complete daily crawl. Existing
+Facebook access limits remain independent.
+
+FF-024 must extract source-backed identities/condition, search and cache matching
+public comparables deliberately, and retain unknowns for unsupported product
+families. FF-025 must calculate full-cost net profit independently of selling time;
+unknown duration prevents profit/day ranking, not an otherwise supported net
+estimate. Catalogue filters expose assessed positive/negative profits and missing
+checks separately from personally affordable, time-supported recommendations.
+Do not substitute a guessed shipping/fee/repair cost or sale duration to populate
+the view. Broad collection does not relax suitability or private-finance boundaries.
+
 ### Owner-reported gaps and follow-up acceptance (2026-12-04)
 
 The owner reports that the live discovery experience does not yet deliver usable

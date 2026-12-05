@@ -164,6 +164,19 @@ export const datasetSchema = z.union([
           last_success_at: z.iso.datetime({ offset: true }).nullable(),
           count: z.number().int().nonnegative(),
           message: z.string(),
+          catalogue: z
+            .object({
+              as_of: z.iso.datetime({ offset: true }),
+              categories_discovered: cents,
+              pages_visited: cents,
+              pages_pending: cents,
+              pages_failed: cents,
+              details_visited: cents,
+              details_pending: cents,
+              details_failed: cents,
+            })
+            .nullable()
+            .optional(),
           coverage: z
             .array(
               z.object({
