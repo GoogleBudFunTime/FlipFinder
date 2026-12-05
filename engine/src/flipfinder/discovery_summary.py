@@ -30,12 +30,12 @@ def discovery_summary(publication: dict, observations: list[Listing], today: dat
         rank = ranks.get(key, {})
         valued += value.get("resale_cents") is not None
         qualified += value.get("category_qualified") is True
-        if publication["source_health"][item.marketplace] not in {"success", "imported"}:
+        if publication["source_health"][item.marketplace] not in {"success", "partial", "imported"}:
             exclusions["Source access or coverage incomplete"] += 1
         elif not rank.get("score_cents") or rank["score_cents"] <= 0:
             exclusions[
                 rank.get("reason", "No supported ranking")
-                if rank.get("net_profit_cents") is None
+                if rank.get("net_profit_cents") is None or rank["net_profit_cents"] > 0
                 else "Non-positive expected full-cost profit"
             ] += 1
         else:

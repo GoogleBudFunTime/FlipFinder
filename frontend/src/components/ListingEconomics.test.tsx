@@ -119,6 +119,10 @@ describe('visible fetched listing economics', () => {
       else if (state === 'blocked' || state === 'partial' || state === 'error')
         data.source_health = { trademe: state, facebook: 'not_imported' }
       const html = renderToStaticMarkup(<FetchedListings dataset={data} />)
+      if (state === 'partial') {
+        expect(html).toContain('$NZ90.00')
+        continue
+      }
       expect(html).not.toContain('$NZ90.00')
       expect(html).not.toContain('$NZ-2.00')
       expect(html).toContain('Unknown')

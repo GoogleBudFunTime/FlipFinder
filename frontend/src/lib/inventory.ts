@@ -59,7 +59,7 @@ export function inventoryAgeing(
         return valuation &&
           isFreshEvidence(item.observed_on, 7, today) &&
           isFreshEvidence(valuation.evidence_as_of, 30, today) &&
-          !['blocked', 'error', 'partial'].includes(
+          !['blocked', 'error'].includes(
             dataset?.source_health?.[item.marketplace] ?? '',
           ) &&
           valuation.resale_cents !== null &&

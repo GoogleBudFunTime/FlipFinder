@@ -867,3 +867,31 @@
   `/tmp/opencode/ff028-coverage-{width}-{theme}.png`, 320px dark inspected. Restored
   actual dataset; no private profile writes. FF-028 passes its incremental-coverage
   acceptance. Next: identities/targeted comparables and independent net-profit views.
+
+## Session 36 — 2026-12-05 — FF-029 independent net-profit assessment
+
+- Net profit and upfront cash now calculate from fresh supported resale and all
+  six monetary costs before selling-time/work/recommendation qualification. Missing
+  time leaves profit/day and ordering unknown without erasing net profit. Unknown
+  monetary costs remain unknown; zero and loss results stay numeric.
+- Added catalogue assessment counts, positive/loss/needs-checks/unassessed filters,
+  minimum NZD net profit, whole-percentage acquisition return and deterministic
+  profit ordering. Source-ID maps replace repeated per-row valuation lookups;
+  fetched results paginate 50 at a time. No private finances change while filtering.
+- Partial catalogue breadth no longer globally invalidates individually verified
+  fresh observations in listing/inventory/allocation/yield views. Blocked/error
+  sources remain rejected; incomplete scans still never claim completion.
+- Checks: nine focused engine ranking/yield tests passed; all 50 frontend tests,
+  TypeScript/Vite production build, ESLint, Ruff and targeted formatting passed.
+  Tests cover supported net with unknown time/work, losses/unknown costs, source-ID
+  joins, partial versus blocked collection, stale evidence, exact profit/return
+  boundaries, deterministic ordering and input immutability.
+- Real Python fixture published 61 asking observations: five positive full-cost net
+  estimates, 54 losses, one unknown-cost record and one unassessed identity, all with
+  unknown duration. Browser verified $NZ70 net separately from unknown profit/day,
+  exact $NZ70/700% boundaries, empty/invalid filters, keyboard reset and pagination,
+  and unchanged private ledger. Checked 1440x900, 390x844 and 320x844, both themes,
+  no overflow. Screenshots `/tmp/opencode/ff029-{filters,positive}-{width}-{theme}.png`
+  plus `ff029-error-320.png`; desktop filters/320px dark result inspected. Restored
+  actual data; zero console errors. FF-029 passes; fixtures are not live profits.
+- Next: source-backed identities and bounded targeted comparable acquisition (FF-024).

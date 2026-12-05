@@ -312,5 +312,17 @@
       "Verify restart, pagination, deduplication, refresh scheduling, malformed/out-of-scope URLs, partial failure and denial stops; check live category discovery, publication/reader compatibility and responsive coverage states. Do not claim the entire catalogue is covered until measured."
     ],
     "passes": true
+  },
+  {
+    "id": "FF-029",
+    "category": "valuation",
+    "description": "Assess full-cost net profit independently of selling time and filter the fetched catalogue by supported profit and return.",
+    "steps": [
+      "Publish numeric net profit when fresh resale and all applicable monetary costs are supported, including zero and losses; leave unknown time/profit-day/ordering unknown and do not imply purchase eligibility.",
+      "Distinguish positive net, break-even/loss, needs-checks and unassessed listings; filter by minimum NZD profit, whole-percentage return and assessment, with deterministic net-profit ordering and paginated results.",
+      "Assess independently supported observations from partial catalogue sweeps without declaring complete coverage; reject blocked/error, stale, unknown-cost and mismatched source-ID evidence.",
+      "Verify cost/time boundaries, no invented zeros, exact return thresholds, filtering and immutable inputs; check real publisher-to-reader output, keyboard pagination/reset, invalid/empty states, both themes and 1440/390/320px layouts without private financial writes."
+    ],
+    "passes": true
   }
 ]

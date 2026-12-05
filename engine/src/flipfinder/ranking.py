@@ -18,10 +18,10 @@ def rank_listing(item: Listing, valuation: dict, today: date) -> dict:
     if item.availability != "active":
         result["reason"] = "Listing is unavailable or availability is unverified."
         return result
-    if valuation.get("category_qualified") is False:
-        result["reason"] = valuation["qualification_reason"]
-        return result
-    if valuation["resale_cents"] is None or days is None:
+    if valuation["resale_cents"] is None:
+        result["reason"] = (
+            valuation["reason"] if "reason" in valuation else "Resale evidence unknown."
+        )
         return result
     if valuation["confidence"] not in ("medium", "low"):
         result["reason"] = "Insufficient confidence; not rankable."
@@ -40,19 +40,36 @@ def rank_listing(item: Listing, valuation: dict, today: date) -> dict:
     if any(cost is None for cost in costs):
         result["reason"] = "Delivery or another applicable cost is unknown; not rankable."
         return result
-    if (
-        item.work_minutes is None
-        or item.work_minutes > 10
-        or (item.work_minutes and not item.work_description)
-    ):
-        result["reason"] = "Work is unknown, undocumented or exceeds ten minutes."
-        return result
     total = sum(costs)
     if total > 9_007_199_254_740_991:
         result["reason"] = "Combined costs exceed safe interoperable integer cents."
         return result
     net = valuation["resale_cents"] - total
     upfront = item.price_cents + item.delivery_cents + item.repair_cents + item.other_cents
+    result.update(
+        net_profit_cents=net,
+        upfront_cents=upfront,
+        profit_per_day_cents=net // days if days else None,
+        incremental_profit_cents=None
+        if item.value_uplift_cents is None
+        else item.value_uplift_cents - item.repair_cents,
+    )
+    if days is None:
+        result["reason"] = (
+            "Full-cost net profit assessed; selling time is unknown. "
+            "No profit/day or purchase recommendation is inferred."
+        )
+        return result
+    if valuation.get("category_qualified") is False:
+        result["reason"] = valuation["qualification_reason"]
+        return result
+    if (
+        item.work_minutes is None
+        or item.work_minutes > 10
+        or (item.work_minutes and not item.work_description)
+    ):
+        result["reason"] = "Profit assessed; work is unknown, undocumented or exceeds ten minutes."
+        return result
     sales = (
         sum(
             x["evidence_kind"] == "verified_sale" and x["retained_for_price"]

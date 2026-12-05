@@ -109,7 +109,7 @@ export function allocation(
       )
       if (
         !item ||
-        ['blocked', 'error', 'partial'].includes(
+        ['blocked', 'error'].includes(
           dataset.source_health?.[rank.marketplace] ?? '',
         ) ||
         !valuation ||

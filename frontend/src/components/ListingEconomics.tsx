@@ -15,7 +15,7 @@ export function ListingEconomics({
 }) {
   const freshnessReason = !isFreshEvidence(item.observed_on, 7)
     ? 'Listing observation is stale, future-dated or missing (7-day limit).'
-    : ['blocked', 'error', 'partial'].includes(sourceHealth ?? '')
+    : ['blocked', 'error'].includes(sourceHealth ?? '')
       ? `Source coverage is ${sourceHealth}; estimates are not actionable.`
       : valuation && !isFreshEvidence(valuation.evidence_as_of, 30)
         ? 'Comparable evidence is stale, future-dated or missing (30-day limit).'

@@ -62,6 +62,20 @@ net profit deducts all six terms. Work needs an explicit duration of at most ten
 minutes and a description when nonzero. Uplift, when evidenced, is recorded
 separately from materials so incremental profit remains visible or unknown.
 
+Net-profit assessment is independent of selling time and recommendation qualification.
+Fresh supported resale plus all applicable monetary costs yields numeric full-cost
+net profit, including losses and zero. Unknown selling time leaves profit/day and
+ordering score null; missing work/qualification prevents a purchase recommendation
+but does not erase an otherwise supported monetary result. Fetched-list filters
+separate positive net, break-even/loss, needs-checks and unassessed records, with
+minimum NZD profit, whole-percentage return on upfront acquisition cost and net-profit
+ordering. Unknown/stale/blocked estimates never pass a positive-profit filter.
+Explicitly free acquisition with positive net passes a minimum-return threshold;
+zero-cost break-even has no defined percentage return. Large result sets paginate
+50 rows at a time. Fresh individually verified observations from a partial catalogue
+sweep can be assessed; incomplete breadth does not mean each observed item failed.
+Blocked/error source observations remain non-actionable, as do unknown costs/time.
+
 Selling time requires at least three matching dated verified sales and uses the
 75th-percentile calendar duration (same-day minimum one). Missing history excludes
 ranking. Raw net profit/day is shown separately from risk-adjusted ordering:

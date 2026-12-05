@@ -158,3 +158,23 @@ def test_zero_loss_safe_integer_and_unsupported_confidence():
         rank_listing(candidate(), valuation(confidence="insufficient"), TODAY)["score_cents"]
         is None
     )
+
+
+def test_net_profit_does_not_require_turnover_or_recommendation_qualification():
+    target = candidate()
+    value = valuation(
+        selling_days=None, category_qualified=False, qualification_reason="Time evidence unknown"
+    )
+    result = rank_listing(target, value, TODAY)
+    assert result["net_profit_cents"] == 7600
+    assert result["upfront_cents"] == 11300
+    assert result["profit_per_day_cents"] is None and result["score_cents"] is None
+    assert "selling time is unknown" in result["reason"]
+    assert rank_listing(candidate(delivery_cents=None), value, TODAY)["net_profit_cents"] is None
+    assert rank_listing(candidate(work_minutes=None), value, TODAY)["net_profit_cents"] == 7600
+    assert (
+        rank_listing(target, valuation(resale_cents=10000, selling_days=None), TODAY)[
+            "net_profit_cents"
+        ]
+        == -2400
+    )

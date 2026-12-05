@@ -94,7 +94,7 @@ def test_stale_unknown_and_rebuild_never_fill_shortfall_with_retained_history(tm
     assert rebuilt["discovery_summary"]["mode"] == "rebuild"
 
 
-def test_partial_source_cannot_supply_actionable_daily_shortlist(tmp_path):
+def test_partial_catalogue_can_supply_independently_verified_fresh_candidates(tmp_path):
     items = [observation(1)] + [
         observation(
             f"sale{i}",
@@ -140,6 +140,10 @@ def test_partial_source_cannot_supply_actionable_daily_shortlist(tmp_path):
     assert result["discovery_summary"]["mode"] == "live_attempt"
     assert result["discovery_summary"]["discovered_links"] == 12
     assert result["discovery_summary"]["qualified"] == 1
-    assert result["discovery_summary"]["rankable"] == 0
-    assert result["discovery_summary"]["exclusions"] == {"Source access or coverage incomplete": 1}
+    assert result["discovery_summary"]["rankable"] == 1
+    assert result["discovery_summary"]["exclusions"] == {}
     assert result["last_scan_completed_at"] is None
+    collection.reports[0].status = "blocked"
+    blocked = publish(tmp_path / "blocked.sqlite", tmp_path / "blocked.json", collection=collection)
+    assert blocked["discovery_summary"]["rankable"] == 0
+    assert blocked["discovery_summary"]["exclusions"] == {"Source access or coverage incomplete": 1}
