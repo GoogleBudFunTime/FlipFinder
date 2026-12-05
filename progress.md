@@ -895,3 +895,45 @@
   plus `ff029-error-320.png`; desktop filters/320px dark result inspected. Restored
   actual data; zero console errors. FF-029 passes; fixtures are not live profits.
 - Next: source-backed identities and bounded targeted comparable acquisition (FF-024).
+
+## Session 37 — 2026-12-05 — FF-030 source identities and targeted comparables
+
+- Added deterministic source-backed identities from structured/labelled models and
+  documented camera, phone and console title families. Explicit condition, capacity,
+  edition and bundle text remain separate. Accessory titles, incompatible variants,
+  negated working/condition statements and intermittent faults cannot silently become
+  working-product matches. Unsupported products remain unassessed.
+- Added an attribute-only comparison path for explicitly described furniture type,
+  material and width/height/depth. Missing/mismatched dimensions do not match; no
+  model number is invented. Unknown working/repair status permits indicative pricing
+  but cannot satisfy the stricter purchase qualification. Known faulty/specialist or
+  subjective goods remain excluded. No costs, work or selling duration are inferred.
+- Collection now performs up to four distinct public identity searches, five new
+  detail inspections each, with a four-minute stage budget. Actual detail identity,
+  category, condition/specifications and availability must match; candidate/duplicate
+  source IDs are excluded. Query URLs/counts and insufficient/error/blocked outcomes
+  are published. These are asking observations, never fabricated verified sales.
+- Pending public identities and dated search outcomes persist in the private SQLite
+  artifact. Unsearched work survives different subsequent catalogue batches; seven-
+  day cached outcomes consume no new discovery/visit counts, expired queries refresh,
+  and cached/live denials stop the search stage without changing identities to retry.
+- Checks: all 79 engine and 50 frontend tests passed, production build, ESLint, Ruff
+  lint/format and targeted Prettier checks passed. Tests cover source extraction,
+  false-positive accessories/faults/negations, attributes, exact matching, duplicate
+  IDs, four-query/five-detail bounds, persisted pending work, cache refresh and denial
+  stops. Existing publication/history/valuation/ranking tests remain passing.
+- Bounded live probe retained two Canon identities. The $NZ399 camera describes
+  intermittent flash/error faults and remains excluded; the $NZ699 camera has a
+  different recorded lens bundle and unknown working status. The actual model query
+  discovered two links, inspected one new detail and found zero exact matches; a
+  repeat correctly reported its dated cache with zero new requests/observations.
+  No resale/profit or completed scan was invented.
+- Loaded the real Python probe publication in the frontend; keyboard source coverage
+  and identity disclosures, 1440x900/390x844/320x844 in both themes, no overflow or
+  private-ledger changes. Screenshots `/tmp/opencode/ff030-{search,listings}-{width}-{theme}.png`;
+  inspected desktop search and 320px dark layout. Restored actual data; console clean.
+- FF-030 passes its bounded identity/search acceptance. FF-024/023/025 remain false:
+  broad category-specific valuation support, genuinely sufficient live comparable
+  samples/full costs, defensible duration and consecutive hosted daily/deployed
+  outcomes still require evidence. The catalogue frontier now covers discoverable
+  Marketplace branches incrementally; this is not a completed entire-market sweep.

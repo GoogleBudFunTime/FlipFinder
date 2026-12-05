@@ -12,13 +12,28 @@ Listing observations optionally record `model`, exact `specifications`,
 All dates are ISO dates; all money is integer NZD cents. Missing information is
 unknown. Only source-confirmed sales may be imported as verified-sale evidence.
 
-Valuation requires functional goods, explicitly no specialist repair, an exact
-model/specification/condition/category match and objective practical goods. Category
+Valuation requires an exact supported identity/specification/condition/category
+match and objective practical goods. Explicitly faulty/nonfunctional or specialist
+repair goods are excluded. Unknown working/repair status may receive an indicative
+market-price estimate, but cannot qualify as a purchase recommendation. Category
 names are not an allowlist: newly evidenced categories may qualify, but subjective,
-speculative, art/decor, luxury-authentication, non-functional or specialist-repair
-goods cannot. Qualification additionally requires supported turnover within 30 days,
-purchase/resale at most $NZ500 and at most ten documented work minutes. Unknown
-functionality/identity stays unknown; titles are not guessed into model identities.
+speculative, art/decor, luxury-authentication and antique-collectable branches cannot.
+Qualification requires confirmed functionality/no specialist repairs for the
+candidate and retained price observations, supported turnover within 30 days,
+purchase/resale at most $NZ500 and at most ten documented work minutes.
+
+Collection keeps explicit Product.model or labelled model information. Narrow
+source-title recognisers also identify Canon EOS, Nikon D, Sony A, iPhone,
+PlayStation, Xbox and Nintendo Switch families. Accessory-only titles are excluded;
+capacity, console edition and recorded bundle text must match. Unsupported or
+ambiguous names stay unassessed. These recognisers are not catalogue-discovery
+restrictions or a claim that all products are valuatable. For unmodelled furniture,
+only dining tables/desks/chairs/bookshelves/wardrobes with explicit material and all
+three centimetre dimensions can match by attributes; dimensions/type/material must
+agree, and modelled and attribute-defined products are never mixed. Broader
+attribute schemas need source examples before expansion. Condition must be stated,
+not inferred from `Used`; working/fault/repair statements remain independent.
+Costs, work duration and future sale time are never filled from a model name.
 
 Comparables must be observed within 30 calendar days, never in the future.
 Verified sales also need a nonzero sold price and a sold date in that window.

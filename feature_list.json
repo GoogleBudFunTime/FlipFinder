@@ -324,5 +324,17 @@
       "Verify cost/time boundaries, no invented zeros, exact return thresholds, filtering and immutable inputs; check real publisher-to-reader output, keyboard pagination/reset, invalid/empty states, both themes and 1440/390/320px layouts without private financial writes."
     ],
     "passes": true
+  },
+  {
+    "id": "FF-030",
+    "category": "valuation",
+    "description": "Extract supported product identities and acquire bounded, cached exact-identity Trade Me asking comparables with explicit evidence limits.",
+    "steps": [
+      "Preserve structured or labelled models and recognise documented source-title device families, stated condition, variants/bundles and faults; support documented unmodelled furniture attributes without inventing a model, cost, work duration or sale time.",
+      "Search up to four distinct identities with five new detail inspections each and a four-minute stage deadline; match detail identity/category/condition/specifications, deduplicate source IDs, exclude the candidate and incompatible accessories, variants and known faulty goods.",
+      "Persist dated query outcomes in the private history database, cache them for seven days, rotate capacity past cached identities and stop on denials; publish query provenance, discovered/visited/matched counts, insufficient/error/blocked/cached outcomes without counting cached evidence as new discovery.",
+      "Allow indicative price assessment when working/repair status is unknown while preserving stricter recommendation requirements; verify identity/attribute matching, costs remaining unknown, cache refresh/bounds/denial stops, a bounded live identity/search probe and publication-to-reader evidence without claiming verified sales, live profits or complete catalogue valuation."
+    ],
+    "passes": true
   }
 ]

@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import sqlite3
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -13,6 +14,8 @@ from playwright.async_api import Page, async_playwright
 
 from flipfinder.models import CategoryReport, CollectionResult, Listing, SourceReport
 from flipfinder.sources.catalogue import ROOT, Catalogue, catalogue_url
+from flipfinder.sources.identity import canonical_category, enrich_identity
+from flipfinder.valuation import comparison_query, eligible, same_identity
 
 CATEGORIES = {
     "electronics": ("electronics-photography", "electronics"),
@@ -43,6 +46,8 @@ SEEDS = {
 MAX_DETAILS_PER_CATEGORY = 10
 CATALOGUE_PAGE_BUDGET = 12
 CATALOGUE_DETAIL_BUDGET = 80
+COMPARABLE_SEARCH_BUDGET = 4
+COMPARABLE_DETAIL_BUDGET = 5
 NZ_REGIONS = (
     "auckland",
     "northland",
@@ -277,7 +282,8 @@ async def read_listing(page: Page, marketplace: str, url: str, category: str) ->
             images:[...new Set([...document.querySelectorAll('tm-gallery img')]
             .map(x=>x.src).filter(x=>x.startsWith('https://trademe.tmcdn.co.nz/photoserver/full/')))]
         })""")
-        return parse_trademe_dom(page.url, text, fields, category)
+        item = parse_trademe_dom(page.url, text, fields, category)
+        return enrich_identity(item) if item else None
     description = ""
     if (
         marketplace == "trademe"
@@ -289,7 +295,7 @@ async def read_listing(page: Page, marketplace: str, url: str, category: str) ->
     shipping = re.search(
         r"Shipping from \$[\d,.]+|Free shipping nationwide|Pick-up only", text, re.I
     )
-    return parse_product(
+    item = parse_product(
         marketplace,
         page.url,
         documents,
@@ -297,6 +303,192 @@ async def read_listing(page: Page, marketplace: str, url: str, category: str) ->
         shipping[0] if shipping else "",
         category=category,
     )
+    return enrich_identity(item) if item else None
+
+
+async def collect_comparables(
+    page: Page,
+    candidates: list[Listing],
+    database: Path,
+) -> tuple[list[Listing], list[CategoryReport]]:
+    """Bounded model searches share identity and freshness rules with valuation."""
+    connection = sqlite3.connect(database)
+    result, reports = [], []
+    seen = {item.url for item in candidates}
+    seen_ids = {item.id for item in candidates}
+    deadline = monotonic() + 4 * 60
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS comparable_searches "
+        "(identity TEXT PRIMARY KEY, attempted_at TEXT NOT NULL, report TEXT NOT NULL)"
+    )
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS comparable_candidates "
+        "(identity TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+    )
+    identities = {}
+    for item in candidates:
+        if eligible(item):
+            key = json.dumps(
+                [
+                    re.sub(r"\s+", "", comparison_query(item)).casefold(),
+                    item.category,
+                    item.condition,
+                    item.specifications,
+                ],
+                sort_keys=True,
+            )
+            identities.setdefault(key, item)
+            connection.execute(
+                "INSERT OR REPLACE INTO comparable_candidates VALUES (?,?)",
+                (key, item.model_dump_json()),
+            )
+    connection.commit()
+    current_keys = set(identities)
+    searches = 0
+    try:
+        for attempted_at, saved_report in connection.execute(
+            "SELECT attempted_at,report FROM comparable_searches"
+        ):
+            saved = CategoryReport.model_validate_json(saved_report)
+            age = (datetime.now(UTC) - datetime.fromisoformat(attempted_at)).days
+            if saved.status == "blocked" and 0 <= age < 7:
+                return [], [
+                    saved.model_copy(
+                        update={
+                            "discovered": 0,
+                            "visited": 0,
+                            "count": 0,
+                            "message": f"Cached denial from {attempted_at}; no requests. "
+                            f"{saved.message}",
+                        }
+                    )
+                ]
+        queued = connection.execute(
+            "SELECT candidates.identity,candidates.payload FROM comparable_candidates candidates "
+            "LEFT JOIN comparable_searches searches ON candidates.identity=searches.identity "
+            "ORDER BY searches.attempted_at IS NOT NULL,searches.attempted_at,candidates.identity"
+        ).fetchall()
+        for key, payload in queued:
+            item = Listing.model_validate_json(payload)
+            if searches >= COMPARABLE_SEARCH_BUDGET or monotonic() >= deadline:
+                break
+            now = datetime.now(UTC)
+            previous = connection.execute(
+                "SELECT attempted_at,report FROM comparable_searches WHERE identity=?", (key,)
+            ).fetchone()
+            if previous and 0 <= (now - datetime.fromisoformat(previous[0])).days < 7:
+                if key not in current_keys:
+                    continue
+                saved = CategoryReport.model_validate_json(previous[1])
+                reports.append(
+                    saved.model_copy(
+                        update={
+                            "discovered": 0,
+                            "visited": 0,
+                            "count": 0,
+                            "message": f"Cached search from {previous[0]}; no new request. "
+                            f"{saved.message}",
+                        }
+                    )
+                )
+                if saved.status == "blocked":
+                    break
+                continue
+            searches += 1
+            query = comparison_query(item)
+            url = f"{ROOT}/search?search_string={quote(query, safe='')}"
+            discovered = visited = 0
+            before = len(result)
+            status, message = "partial", "Insufficient exact matches in this bounded asking sample."
+            try:
+                await navigate(page, url)
+                final = urlparse(page.url)
+                if final.hostname not in (
+                    "trademe.co.nz",
+                    "www.trademe.co.nz",
+                ) or not final.path.startswith("/a/marketplace/"):
+                    raise ValueError("Comparable search left the allowed public catalogue")
+                await page.locator('a[href*="/listing/"]').first.wait_for(
+                    state="attached", timeout=10000
+                )
+                links = await page.locator('a[href*="/listing/"]').evaluate_all(
+                    "(nodes)=>nodes.map(a=>a.href)"
+                )
+                urls = list(
+                    dict.fromkeys(
+                        value
+                        for link in links
+                        if (value := catalogue_url(link)) and "/listing/" in value
+                    )
+                )
+                discovered = len(urls)
+                for target in [value for value in urls if value not in seen][
+                    :COMPARABLE_DETAIL_BUDGET
+                ]:
+                    if monotonic() >= deadline:
+                        break
+                    seen.add(target)
+                    visited += 1
+                    try:
+                        other = await read_listing(
+                            page, "trademe", target, canonical_category(target)
+                        )
+                    except AccessBlocked:
+                        raise
+                    except (PlaywrightError, ValueError, RuntimeError, KeyError, TypeError):
+                        check_access(
+                            200, page.url, await page.locator("body").inner_text(timeout=5000)
+                        )
+                        continue
+                    if (
+                        other
+                        and other.id != item.id
+                        and other.id not in seen_ids
+                        and same_identity(item, other)
+                        and other.availability == "active"
+                    ):
+                        result.append(other)
+                        seen_ids.add(other.id)
+                if len(result) - before >= 5:
+                    status, message = (
+                        "success",
+                        "Five exact-identity active asking observations; not verified sales.",
+                    )
+            except AccessBlocked:
+                status, message = (
+                    "blocked",
+                    "Access denial/challenge; stopped comparable searches without retry.",
+                )
+            except (PlaywrightError, ValueError, RuntimeError, KeyError, TypeError):
+                status, message = (
+                    "error",
+                    "Public model search unsupported or unavailable; no result fabricated.",
+                )
+                try:
+                    check_access(200, page.url, await page.locator("body").inner_text(timeout=5000))
+                except AccessBlocked:
+                    status, message = "blocked", "Access denial; stopped comparable searches."
+                except PlaywrightError:
+                    pass
+            report = CategoryReport(
+                category=f"Comparable search: {query}",
+                status=status,
+                discovered=discovered,
+                visited=visited,
+                count=len(result) - before,
+                message=f"{message} Search: {url}",
+            )
+            connection.execute(
+                "INSERT OR REPLACE INTO comparable_searches VALUES (?,?,?)",
+                (key, now.isoformat(), report.model_dump_json()),
+            )
+            connection.commit()
+            reports.append(report)
+            if status == "blocked":
+                break
+        return result, reports
+    finally:
+        connection.close()
 
 
 async def collect_catalogue(page: Page, database: Path) -> tuple[list[Listing], list, dict]:
@@ -566,6 +758,10 @@ async def collect(database: Path) -> CollectionResult:
                     catalogue = None
                     if marketplace == "trademe":
                         found, coverage, catalogue = await collect_catalogue(page, database)
+                        if not any(row.status == "blocked" for row in coverage):
+                            comparisons, searches = await collect_comparables(page, found, database)
+                            found.extend(comparisons)
+                            coverage.extend(searches)
                     else:
                         found, coverage = await collect_source(page, marketplace)
                     listings.extend(found)

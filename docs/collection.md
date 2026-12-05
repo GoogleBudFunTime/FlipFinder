@@ -116,9 +116,28 @@ then marketplace and listing ID. No unsuitable-category quotas or evidence
 relaxation fill shortfalls. Fetched observations remain available for inspection;
 the browser uses the published shortlist for recommendations and applies current
 freshness, personal suppression, cash, preferences and dynamic exposure afterward.
-The 14 category seeds retain the ten-detail per-category and 140-detail per-source
-budget; comparable observations currently come from this bounded collection and
-retained public history, with no unbounded model-search fan-out.
+Trade Me catalogue traversal follows the budgets above. After traversal, up to four
+distinct supported identities receive one public keyword search each, with at most
+five previously unvisited detail pages per search and a four-minute comparison
+deadline checked between navigations. Thus comparison work adds at most four
+search pages and twenty detail pages, not an unbounded per-listing fan-out. Query
+text comes from the recorded model or supported exact attribute identity. Search
+hits alone are never comparables: detail identity, category, condition and all
+recorded price-relevant specifications must match; accessories, incompatible bundles,
+faulty goods, unavailable stock and duplicates are excluded.
+
+Private SQLite `comparable_candidates` retains pending source-backed identities,
+so work resumes even when the next catalogue batch contains different products.
+Unsearched identities receive capacity before refreshes. `comparable_searches` retains the identity/condition/specification
+query key, dated result counts and public query URL. A seven-day cache suppresses
+repeat searches (including insufficient results); different identities consume
+subsequent bounded capacity. Cached reports identify their original date and add
+zero new discoveries/visits/observations. Historical observations remain subject to
+the independent 30-day evidence window. Denials stop comparison work immediately;
+cached denials also stop that search stage until refresh. The report distinguishes
+insufficient matching evidence, unsupported pages, denials and cached outcomes.
+Facebook remains fourteen bounded category searches; its blocked state does not
+prevent independently supported Trade Me pricing assessments.
 
 Consecutive hosted daily runs and actual mixed-category qualified yield remain
 separate acceptance evidence. Neither a large historical database nor fixture

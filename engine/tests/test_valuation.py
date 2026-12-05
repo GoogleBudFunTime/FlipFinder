@@ -84,14 +84,12 @@ def test_sparse_asks_never_become_verified_sales_and_duplicate_ids_do_not_inflat
         {"category": "luxury"},
         {"category": "collectibles"},
         {"specialist_repair": True},
-        {"specialist_repair": None},
-        {"functional": None},
         {"functional": False},
         {"condition": "poor"},
         {"model": None},
     ],
 )
-def test_excludes_speculative_subjective_and_unknown_functionality(changes):
+def test_excludes_speculative_subjective_and_known_nonfunctional_goods(changes):
     assert (
         value_listing(listing().model_copy(update=changes), evidence([20000] * 5), TODAY)[
             "resale_cents"
@@ -102,6 +100,10 @@ def test_excludes_speculative_subjective_and_unknown_functionality(changes):
 
 def test_new_category_needs_objective_cheap_quick_evidence_not_a_name():
     target = listing(category="office_equipment", model="Shredder 20", work_minutes=0)
+    for changes in ({"functional": None}, {"specialist_repair": None}):
+        assessed = value_listing(listing().model_copy(update=changes), evidence([20000] * 5), TODAY)
+        assert assessed["resale_cents"] == 18000
+        assert assessed["category_qualified"] is False
     comparisons = [
         x.model_copy(
             update={

@@ -7,7 +7,8 @@ from flipfinder.models import Listing
 EXCLUDED_CATEGORIES = {"art", "decor", "home_decor", "luxury", "collectibles", "speculative"}
 UNSUITABLE = re.compile(
     r"\b(?:non[- ]?functional|not working|for parts|spares or repair|specialist repair|"
-    r"authentication required|limited edition collectible|investment piece|antique|fine art)\b",
+    r"authentication required|limited edition collectible|investment piece|antique|fine art|"
+    r"faulty|intermittent|occasional issues|error\s*\d+)\b",
     re.I,
 )
 
@@ -18,15 +19,38 @@ def median(values: list[int]) -> int:
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) // 2
 
 
+def comparison_query(item: Listing) -> str | None:
+    if item.model:
+        return re.sub(r"(EOS)(?=\d)", r"\1 ", item.model, flags=re.I)
+    keys = ("product_type", "material", "width_cm", "height_cm", "depth_cm")
+    if item.category == "furniture" and all(item.specifications.get(key) for key in keys):
+        return " ".join(item.specifications[key] for key in keys)
+    return None
+
+
 def eligible(item: Listing) -> bool:
     return bool(
-        item.model
+        comparison_query(item)
         and item.condition in {"new", "good", "fair"}
         and item.category
-        and item.category.casefold() not in EXCLUDED_CATEGORIES
+        and item.category.casefold().split("/", 1)[0]
+        not in EXCLUDED_CATEGORIES | {"antiques-collectables"}
         and not UNSUITABLE.search(f"{item.title} {item.description or ''}")
-        and item.functional is True
-        and item.specialist_repair is False
+        and item.functional is not False
+        and item.specialist_repair is not True
+    )
+
+
+def same_identity(item: Listing, other: Listing) -> bool:
+    return bool(
+        eligible(item)
+        and eligible(other)
+        and bool(item.model) == bool(other.model)
+        and re.sub(r"\s+", "", comparison_query(other)).casefold()
+        == re.sub(r"\s+", "", comparison_query(item)).casefold()
+        and other.category == item.category
+        and other.condition == item.condition
+        and other.specifications == item.specifications
     )
 
 
@@ -64,11 +88,7 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         if (
             (other.marketplace, other.id) == (item.marketplace, item.id)
             or (item.cross_post_id is not None and item.cross_post_id == other.cross_post_id)
-            or not eligible(other)
-            or other.model.strip().casefold() != item.model.strip().casefold()
-            or other.condition != item.condition
-            or other.category != item.category
-            or other.specifications != item.specifications
+            or not same_identity(item, other)
             or other.observed_on is None
             or (other.evidence_kind == "asking" and other.availability != "active")
             or not 0 <= (today - other.observed_on).days <= 30
@@ -174,7 +194,10 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
     )
     # A category name cannot establish demand or cheap, quick turnover.
     result["category_qualified"] = bool(
-        result["selling_days"] is not None
+        item.functional is True
+        and item.specialist_repair is False
+        and all(x.functional is True and x.specialist_repair is False for x in price_evidence)
+        and result["selling_days"] is not None
         and result["selling_days"] <= 30
         and max(item.price_cents, result["resale_cents"]) <= 50000
         and item.work_minutes is not None
@@ -185,7 +208,8 @@ def value_listing(item: Listing, observations: list[Listing], today: date) -> di
         "Qualified: exact-model resale evidence, dated demand within 30 days, "
         "purchase/resale at most $NZ500 and at most ten documented work minutes."
         if result["category_qualified"]
-        else "Not qualified: require dated sale-time evidence within 30 days, purchase/resale "
+        else "Not qualified: require confirmed functionality/no specialist repairs, "
+        "dated sale-time evidence within 30 days, purchase/resale "
         "at most $NZ500 and at most ten documented work minutes."
     )
     return result

@@ -87,7 +87,11 @@ def test_category_budgets_identity_and_deduplication(monkeypatch):
     async def links(*args):
         index = list(collector.SEEDS["trademe"].values()).index(page.url)
         category = list(collector.CATEGORIES)[index]
-        slug = "home-living" if category == "furniture" else collector.CATEGORIES[category][0]
+        slug = (
+            "home-living/lounge-dining-hall"
+            if category == "furniture"
+            else collector.CATEGORIES[category][0]
+        )
         urls = [
             f"https://www.trademe.co.nz/a/marketplace/{slug}/listing/{index * 10 + i}"
             for i in range(1, 4)
